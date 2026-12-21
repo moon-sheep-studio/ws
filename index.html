@@ -94,7 +94,7 @@ h2{font-size:24px;font-weight:700;margin:26px 0 12px;line-height:1.2}
 @keyframes f{from{opacity:0;transform:scale(.97)}to{opacity:1;transform:none}}
 
 /* scrubber */
-.rail{position:fixed;right:2px;top:120px;bottom:96px;width:44px;z-index:25;display:none;touch-action:none}
+.rail{position:fixed;right:2px;top:120px;bottom:96px;width:44px;z-index:25;display:none;touch-action:none;user-select:none;-webkit-user-select:none}
 .rail.on{display:block}
 .rail i{position:absolute;right:14px;font-style:normal;font-size:11px;font-weight:700;color:var(--ink);background:var(--bar);border-radius:6px;padding:1px 5px;transform:translateY(-50%);opacity:0;transition:opacity .2s}
 .rail.act i{opacity:1}
@@ -464,8 +464,8 @@ $('lib').onclick=e=>{
   if(b.dataset.more){const d=b.dataset.more;openDays.add(d);b.closest('.dg').innerHTML=dayTiles(d,P.filter(p=>p.d==d));rail();return}
   openLB(P,+b.dataset.i);
 };
-function topDate(){
-  const els=$('lib').querySelectorAll('[data-d]');for(const el of els){if(el.getBoundingClientRect().bottom>120)return el.dataset.d}return null;
+function topDate(L=$('lib')){
+  const els=L.querySelectorAll('[data-d]');for(const el of els){if(el.getBoundingClientRect().bottom>120)return el.dataset.d}return null;
 }
 function setZ(n,keep=true){
   n=Math.max(0,Math.min(6,n));if(n==z)return;
@@ -482,10 +482,11 @@ const dist=t=>Math.hypot(t[0].clientX-t[1].clientX,t[0].clientY-t[1].clientY);
 
 /* date rail */
 let marks=[];
+const RC=()=>!$('photos').hidden?(z>=2?$('lib'):null):!$('videos').hidden&&$('reels').offsetHeight>innerHeight*3?$('reels'):null;
 function rail(){
   const R=$('rail');R.querySelectorAll('i').forEach(x=>x.remove());marks=[];
-  if(z<2)return;
-  const L=$('lib'),H=L.offsetHeight;if(!H)return;let ly=null,lm=null;
+  const L=RC();if(!L)return;
+  const H=L.offsetHeight;if(!H)return;let ly=null,lm=null;
   L.querySelectorAll('[data-d]').forEach(el=>{
     const d=el.dataset.d,y=d.slice(0,4),m=d.slice(0,7),f=(el.getBoundingClientRect().top-L.getBoundingClientRect().top)/H;
     if(y!=ly){marks.push({f,t:y,y:1});ly=y;lm=m}else if(m!=lm){marks.push({f,t:'',y:0});lm=m}
@@ -495,17 +496,17 @@ function rail(){
   onScroll();
 }
 function onScroll(){
-  const on=!$('photos').hidden,L=$('lib'),r=L.getBoundingClientRect(),vis=on&&r.top<innerHeight*.5&&r.bottom>innerHeight*.5;
+  const on=!$('photos').hidden,L=RC()||$('lib'),r=L.getBoundingClientRect(),vis=!!RC()&&r.top<innerHeight*.5&&r.bottom>innerHeight*.5;
   $('lv').classList.toggle('on',on&&r.top<innerHeight-80&&r.bottom>120);
-  $('rail').classList.toggle('on',vis&&z>=2);
-  const d=topDate();
-  if(d&&$('when')){const p=P.find(x=>x.d==d);$('when').innerHTML=z==2?`${esc(ym(d))}`:`${esc(ym(d))}<small>${d.endsWith('00')?esc(p.l||''):esc(dayLabel(p))}</small>`}
-  if(vis&&z>=2){const f=Math.min(1,Math.max(0,(120-r.top)/(r.height-innerHeight+200)));$('knob').style.top=$('bub').style.top=(f*100)+'%';$('bub').textContent=d?ym(d):'';
+  $('rail').classList.toggle('on',vis);
+  const d=topDate(L);
+  if(on&&d&&$('when')){const p=P.find(x=>x.d==d);$('when').innerHTML=z==2?`${esc(ym(d))}`:`${esc(ym(d))}<small>${d.endsWith('00')?esc(p.l||''):esc(dayLabel(p))}</small>`}
+  if(vis){const f=Math.min(1,Math.max(0,(120-r.top)/(r.height-innerHeight+200)));$('knob').style.top=$('bub').style.top=(f*100)+'%';$('bub').textContent=d?ym(d):'';
     $('rail').classList.add('act');clearTimeout(onScroll.h);onScroll.h=setTimeout(()=>$('rail').classList.remove('act'),900)}
 }
 addEventListener('scroll',()=>{cancelAnimationFrame(onScroll.r);onScroll.r=requestAnimationFrame(onScroll)},{passive:true});
 let lastW=wf();addEventListener('resize',()=>{if(Math.abs(wf()-lastW)>.3){lastW=wf();lib(topDate())}else rail()});
-const railDrag=e=>{const R=$('rail').getBoundingClientRect(),f=Math.min(1,Math.max(0,(e.clientY-R.top)/R.height)),L=$('lib');scrollTo(0,L.offsetTop-120+f*(L.offsetHeight-innerHeight+200))};
+const railDrag=e=>{const R=$('rail').getBoundingClientRect(),f=Math.min(1,Math.max(0,(e.clientY-R.top)/R.height)),L=RC();if(!L)return;scrollTo(0,L.offsetTop-120+f*(L.offsetHeight-innerHeight+200))};
 $('rail').addEventListener('pointerdown',e=>{$('rail').setPointerCapture(e.pointerId);railDrag(e);$('rail').onpointermove=railDrag});
 $('rail').addEventListener('pointerup',()=>$('rail').onpointermove=null);
 
@@ -559,8 +560,9 @@ function reels(){
   const q=$('q').value.trim();
   vlist=V.filter(v=>(vy=='all'||v.y==vy)&&(!q||v.t.includes(q)||(v.l||'').includes(q)));
   const yc={};vlist.forEach(v=>yc[v.y]=(yc[v.y]||0)+1);
-  $('reels').innerHTML=vlist.map((v,i)=>(i==0||vlist[i-1].y!=v.y?`<h3 class="yh">${v.y=='0000'?'日期不明':v.y}<small>${yc[v.y]} 支</small></h3>`:'')+`<button class="rt" data-i="${i}" data-t="${esc(v.t)}"><img src="${TH(v.p||v.id,v.p?361:360)}" loading="lazy" alt=""><span class="dd">${vd(v.d)}</span><span class="pl">${dur(v.s)}</span><span class="tt">${esc(v.t)}</span></button>`).join('')||'<p class="note">找不到這支，換個字試試</p>';
+  $('reels').innerHTML=vlist.map((v,i)=>(i==0||vlist[i-1].y!=v.y?`<h3 class="yh">${v.y=='0000'?'日期不明':v.y}<small>${yc[v.y]} 支</small></h3>`:'')+`<button class="rt" data-i="${i}" data-d="${v.d}" data-t="${esc(v.t)}"><img src="${TH(v.p||v.id,v.p?361:360)}" loading="lazy" alt=""><span class="dd">${vd(v.d)}</span><span class="pl">${dur(v.s)}</span><span class="tt">${esc(v.t)}</span></button>`).join('')||'<p class="note">找不到這支，換個字試試</p>';
   $('reels').querySelectorAll('.rt img').forEach(im=>im.onerror=()=>{const b=im.closest('.rt'),t=b.dataset.t;b.classList.add('ty');b.style.background=`linear-gradient(160deg,hsl(${hue(t)} 70% 62%),hsl(${(hue(t)+20)%360} 60% 36%))`;im.remove();b.insertAdjacentHTML('beforeend',`<strong>${esc(t)}</strong>`)});
+  rail();
 }
 $('reels').onclick=e=>{const b=e.target.closest('.rt');if(b)openV(+b.dataset.i)};
 function openV(i){
@@ -580,7 +582,7 @@ function tab(t){
   $('tabs').querySelectorAll('[data-t]').forEach(b=>b.classList.toggle('on',b.dataset.t==t));
   $('photos').hidden=t!='photos';$('videos').hidden=t!='videos';
   const y=$('tabs').offsetTop;if(scrollY>y)scrollTo(0,y);
-  if(t=='photos')rail();onScroll();
+  rail();onScroll();
 }
 function show(id){$(id).classList.add('open');document.body.style.overflow='hidden'}
 function hide(id){if(id=='lb'&&window.lbReset)lbReset();$(id).classList.remove('open');if(!document.querySelector('.ov.open'))document.body.style.overflow='';if(id=='vo')stopV()}
