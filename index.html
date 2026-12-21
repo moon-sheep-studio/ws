@@ -382,7 +382,7 @@ function savePhotos(ps){
     if(svjob!=job)return;
     const files=got.filter(Boolean);miss+=part.length-files.length;
     if(!files.length){svoff();toast('抓不到照片，請檢查網路後再按一次');return}
-    const label=all==1?'存到照片':all<=N?`儲存 ${files.length} 張到照片`:`儲存第 ${at+1}–${at+part.length} 張（共 ${all} 張）`;
+    const label=all==1?'好了，按這裡儲存':all<=N?`儲存 ${files.length} 張到照片`:`儲存第 ${at+1}–${at+part.length} 張（共 ${all} 張）`;
     const go=async()=>{
       $('svb').disabled=true;
       try{await navigator.share({files})}
@@ -512,6 +512,7 @@ addEventListener('mousemove',e=>{if(md){tx=md.tx+e.clientX-md.x;ty=md.ty+e.clien
 S.addEventListener('scroll',()=>{if(sc==1&&im&&img()!==im)pick()});
 window.lbReset=()=>{if(im){im.style.transform='';}im=null;sc=1;tx=ty=0;S.style.overflowX=''}}
 $('svx').onclick=svoff;
+if(touch&&canFiles())$('lbd').textContent='存到照片';
 $('lbd').onclick=()=>{const p=ctx[cur()];if(!p)return;if(touch&&canFiles())savePhotos([p]);else location.href=DL(p.id)};
 $('vod').onclick=()=>{const v=vlist[vcur()];if(!v)return;if(touch)toast('影片會存到「檔案」App，不會直接進相簿');location.href=DL(v.id)};
 
