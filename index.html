@@ -228,7 +228,6 @@ footer b{display:block;color:var(--ink);font-size:17px;margin-bottom:4px}
   <label class="search"><svg width="16" height="16" viewBox="0 0 16 16"><circle cx="7" cy="7" r="5.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M11 11l3.5 3.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg><input id="q" type="search" placeholder="搜尋應援曲、球員、活動" aria-label="搜尋影片"></label>
   <div class="chips" id="vchips"></div>
   <div class="reels" id="reels"></div>
-  <button class="more" id="vmore"></button>
 </section>
 
 <footer><b>月月羊🐑</b></footer>
@@ -256,7 +255,7 @@ const BIG=()=>Math.min(2400,Math.round(Math.max(innerWidth,innerHeight)*Math.min
 let BEST=[],YEARS=[],DATA=null;
 const WK='日一二三四五六';
 const COLS={3:9,4:5,5:3,6:1};
-let P=[],A=[],V=[],z=5,vy='all',vlim=12,ctx=[],vlist=[];
+let P=[],A=[],V=[],z=5,vy='all',ctx=[],vlist=[];
 const toast=(m,keep)=>{const t=$('toast');t.textContent=m;t.style.display='block';clearTimeout(toast.h);if(!keep)toast.h=setTimeout(()=>t.style.display='none',2400+m.length*60)};
 const gb=mb=>mb>=1000?(mb/1000).toFixed(1)+' GB':mb+' MB';
 const ym=d=>{const[y,m]=d.split('.');return m=='00'?y+' 其他':`${y}年${+m}月`};
@@ -323,9 +322,8 @@ function init(){
   $('tabs').onclick=e=>{const b=e.target.closest('[data-t]');if(b)tab(b.dataset.t)};
   $('lv').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.zz)setZ(z+ +b.dataset.zz);else setZ(+b.dataset.l)};
   $('vchips').innerHTML=['all',...YEARS].map(y=>`<button data-y="${y}" class="${y=='all'?'on':''}">${y=='all'?'全部':y}</button>`).join('');
-  $('vchips').onclick=e=>{const b=e.target.closest('button');if(!b)return;vy=b.dataset.y;vlim=12;$('vchips').querySelectorAll('button').forEach(x=>x.classList.toggle('on',x==b));reels()};
-  $('q').oninput=()=>{vlim=12;reels()};
-  $('vmore').onclick=()=>{vlim+=15;reels()};
+  $('vchips').onclick=e=>{const b=e.target.closest('button');if(!b)return;vy=b.dataset.y;$('vchips').querySelectorAll('button').forEach(x=>x.classList.toggle('on',x==b));reels()};
+  $('q').oninput=()=>reels();
   lib();reels();
 }
 function D_days(){return [...P.map(p=>p.d),...V.map(v=>v.d)].filter(d=>d.length==10&&!d.endsWith('00'))}
@@ -557,9 +555,8 @@ const HUES=[350,165,28,205,8,140];const hue=s=>{let h=0;for(const c of s)h=(h*31
 function reels(){
   const q=$('q').value.trim();
   vlist=V.filter(v=>(vy=='all'||v.y==vy)&&(!q||v.t.includes(q)||(v.l||'').includes(q)));
-  $('reels').innerHTML=vlist.slice(0,vlim).map((v,i)=>`<button class="rt" data-i="${i}" data-t="${esc(v.t)}"><img src="${TH(v.p||v.id,v.p?361:360)}" loading="lazy" alt=""><span class="dd">${vd(v.d)}</span><span class="pl">${dur(v.s)}</span><span class="tt">${esc(v.t)}</span></button>`).join('')||'<p class="note">找不到這支，換個字試試</p>';
+  $('reels').innerHTML=vlist.map((v,i)=>`<button class="rt" data-i="${i}" data-t="${esc(v.t)}"><img src="${TH(v.p||v.id,v.p?361:360)}" loading="lazy" alt=""><span class="dd">${vd(v.d)}</span><span class="pl">${dur(v.s)}</span><span class="tt">${esc(v.t)}</span></button>`).join('')||'<p class="note">找不到這支，換個字試試</p>';
   $('reels').querySelectorAll('.rt img').forEach(im=>im.onerror=()=>{const b=im.closest('.rt'),t=b.dataset.t;b.classList.add('ty');b.style.background=`linear-gradient(160deg,hsl(${hue(t)} 70% 62%),hsl(${(hue(t)+20)%360} 60% 36%))`;im.remove();b.insertAdjacentHTML('beforeend',`<strong>${esc(t)}</strong>`)});
-  $('vmore').hidden=vlist.length<=vlim;$('vmore').textContent=`顯示更多（還有 ${vlist.length-vlim} 支）`;
 }
 $('reels').onclick=e=>{const b=e.target.closest('.rt');if(b)openV(+b.dataset.i)};
 function openV(i){
