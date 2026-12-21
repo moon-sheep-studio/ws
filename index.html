@@ -177,8 +177,12 @@ footer b{display:block;color:var(--ink);font-size:17px;margin-bottom:4px}
 .cnav.l{left:-10px}.cnav.r{right:-10px}
 @media(hover:hover) and (pointer:fine){.cnav{display:grid;place-items:center}.car{cursor:grab}.car.drag{cursor:grabbing;scroll-snap-type:none}.car.drag img{pointer-events:none}}
 .cnav[disabled]{opacity:0;pointer-events:none}
-@media(pointer:coarse){.dld{display:none}}
 .dld{float:right;font-size:13px;font-weight:500;color:var(--acc);padding:2px 0 2px 10px}
+.sv{display:none;position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom) + 92px);z-index:99;gap:8px;align-items:center;max-width:92vw}
+.sv.on{display:flex}
+.sv button{height:48px;border-radius:24px;background:var(--acc);color:#fff;font-size:16px;font-weight:600;padding:0 22px;white-space:nowrap;box-shadow:0 4px 18px rgba(0,0,0,.35)}
+.sv button[disabled]{background:#3a3a3c}
+.sv #svx{width:48px;padding:0;background:#3a3a3c;flex:none}
 </style>
 </head>
 <body>
@@ -230,6 +234,7 @@ footer b{display:block;color:var(--ink);font-size:17px;margin-bottom:4px}
 
 <div class="ov" id="lb"><div class="ob"><button class="ib" id="lbx" aria-label="關閉">‹</button><div class="tl" id="lbt"></div><span class="ib"></span></div><div class="strip" id="strip"></div><div class="fb"><button class="dl" id="lbd">下載原檔</button></div></div>
 <div class="ov" id="vo"><div class="ob"><button class="ib" id="vox" aria-label="關閉">‹</button><div class="tl">影片</div><span class="ib"></span></div><div class="vstrip" id="vstrip"></div><div class="vnav"><button id="vup" aria-label="上一支">↑</button><button id="vdn" aria-label="下一支">↓</button></div><div class="fb"><button class="dl" id="vod">下載原檔</button></div></div>
+<div class="sv" id="sv"><button id="svb"></button><button id="svx" aria-label="取消">✕</button></div>
 <div class="toast" id="toast"></div>
 
 <script>
@@ -331,7 +336,7 @@ function lib(anchor){
     h=`<div class="when" id="when"></div><div class="all ${z==6?'c1':''}" style="--c:${c}">${P.map((p,i)=>z==6?`<button data-i="${i}" data-d="${p.d}"><img src="${TH(p.id,BIG())}" loading="lazy" alt=""></button>`:mk(p,i)).join('')}</div>`;
   }else if(z==2){
     const g=group(p=>p.d);
-    h=`<div class="when" id="when"></div><div class="pad days">`+g.map(([d,ps])=>`<div class="day" data-d="${d}"><h3>${esc(dayLabel(ps[0]))}${ps[0].l&&!d.endsWith('00')?`<em>${esc(ps[0].l)}</em>`:''}<button class="dld" data-dl="${d}">下載這天</button><small>${d.slice(0,4)} · ${count(d)} 張</small></h3><div class="dg">${dayTiles(d,ps)}</div></div>`).join('')+`</div>`;
+    h=`<div class="when" id="when"></div><div class="pad days">`+g.map(([d,ps])=>`<div class="day" data-d="${d}"><h3>${esc(dayLabel(ps[0]))}${ps[0].l&&!d.endsWith('00')?`<em>${esc(ps[0].l)}</em>`:''}<button class="dld" data-dl="${d}">${touch?'存到照片':'下載這天'}</button><small>${d.slice(0,4)} · ${count(d)} 張</small></h3><div class="dg">${dayTiles(d,ps)}</div></div>`).join('')+`</div>`;
   }else if(z==1){
     const g=group(p=>p.d.slice(0,7));
     h=`<div class="pad"><div class="cards m">`+g.map(([m,ps])=>`<button class="card" data-m="${m}" data-d="${ps[0].d}"><img src="${TH(ps[0].id,800)}" loading="lazy" alt=""><div><b>${esc(ym(m+'.01').replace(/^\d+年/,''))}</b><span>${m.slice(0,4)} · ${count(m)} 張</span></div></button>`).join('')+`</div></div>`;
@@ -351,20 +356,50 @@ function dayTiles(d,ps){const n=5,all=openDays.has(d)||ps.length<=n;
 const touch=matchMedia('(pointer:coarse)').matches;
 function dlDay(d){
   const ps=P.filter(p=>p.d==d);if(!ps.length)return;
-  if(touch){toast(`手機一次只能存一張：點開照片按「下載原檔」。要整天 ${ps.length} 張一次下載，請用電腦開這個頁面`);return}
+  if(touch&&canFiles()){savePhotos(ps);return}
+  if(touch&&INAPP){toast('請先用 Safari 或 Chrome 開這個頁面，才能存照片');return}
   if(dlDay.busy){toast('上一份還在打包，等它好了再按');return}
   if(!confirm(`要下載這天的 ${ps.length} 張原檔嗎？\n會打包成一個 zip 檔，張數多要等一下，請先不要關掉頁面。`))return;
   dlDay.busy=true;zipDay(d,ps).catch(()=>toast('打包失敗，請再按一次')).finally(()=>dlDay.busy=false);
 }
+const INAPP=/ Line\/|Instagram|FBAN|FBAV/.test(navigator.userAgent);
+const IOS=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform=='MacIntel'&&navigator.maxTouchPoints>1);
+const canFiles=()=>{try{return navigator.canShare({files:[new File(['x'],'x.jpg',{type:'image/jpeg'})]})}catch(e){return false}};
+async function getPhoto(p){for(let t=0;t<4;t++){try{
+    const r=await fetch(`https://lh3.googleusercontent.com/d/${encodeURIComponent(p.id)}=d`,{credentials:'omit'});
+    if(r.ok&&!/^text\/html/.test(r.headers.get('content-type')||''))return new Uint8Array(await r.arrayBuffer());
+  }catch(e){}await new Promise(r=>setTimeout(r,1500*(t+1)))}return null}
+// 手機：先把原檔抓好，再按一次才叫出分享選單（iOS 規定分享要緊接在點按之後），選「儲存影像」就進相簿。張數多就分批
+let svjob=null;
+const svoff=()=>{svjob=null;$('sv').classList.remove('on')};
+function svbar(t,fn){const b=$('svb');b.textContent=t;b.disabled=!fn;b.onclick=fn||null;$('sv').classList.add('on')}
+function savePhotos(ps){
+  const job=svjob={},N=IOS?20:8,all=ps.length;let at=0,miss=0;
+  const prep=async()=>{
+    const part=ps.slice(at,at+N),got=[];let i=0,done=0;
+    const say=()=>{if(svjob==job)svbar(`準備中 ${at+done} / ${all}`)};say();
+    await Promise.all([0,1,2].map(async()=>{while(i<part.length&&svjob==job){const k=i++,b=await getPhoto(part[k]);if(b)got[k]=new File([b],part[k].n,{type:/\.png$/i.test(part[k].n)?'image/png':'image/jpeg'});done++;say()}}));
+    if(svjob!=job)return;
+    const files=got.filter(Boolean);miss+=part.length-files.length;
+    if(!files.length){svoff();toast('抓不到照片，請檢查網路後再按一次');return}
+    const label=all==1?'存到照片':all<=N?`儲存 ${files.length} 張到照片`:`儲存第 ${at+1}–${at+part.length} 張（共 ${all} 張）`;
+    const go=async()=>{
+      $('svb').disabled=true;
+      try{await navigator.share({files})}
+      catch(e){if(svjob!=job)return;if(e.name=='AbortError'){svbar(label,go);return}
+        svoff();if(all==1)location.href=DL(ps[0].id);else{toast('這支手機不能直接存到相簿，改成下載 zip',true);zipDay(ps[0].d,ps)}return}
+      if(svjob!=job)return;
+      at+=N;if(at<all)prep();else{svoff();toast(miss?`有 ${miss} 張沒抓到，請再按一次`:'完成')}
+    };
+    svbar(label,go);
+  };
+  prep();
+}
 // 逐張抓原檔、在瀏覽器裡包成一個 zip：不靠隱藏視窗，也不會被「允許下載多個檔案」擋住。=d 是原檔（與 Drive 下載的檔案相同）
 async function zipDay(d,ps){
   const got=[];let i=0,done=0;
-  const one=async p=>{for(let t=0;t<4;t++){try{
-      const r=await fetch(`https://lh3.googleusercontent.com/d/${encodeURIComponent(p.id)}=d`,{credentials:'omit'});
-      if(r.ok&&!/^text\/html/.test(r.headers.get('content-type')||''))return new Uint8Array(await r.arrayBuffer());
-    }catch(e){}await new Promise(r=>setTimeout(r,1500*(t+1)))}return null};
   const say=()=>toast(`下載中 ${done} / ${ps.length} 張，請先不要關掉頁面`,true);say();
-  await Promise.all([0,1,2].map(async()=>{while(i<ps.length){const k=i++,b=await one(ps[k]);if(b)got[k]={n:ps[k].n,crc:crc32(b),size:b.length,b:new Blob([b])};done++;say()}}));
+  await Promise.all([0,1,2].map(async()=>{while(i<ps.length){const k=i++,b=await getPhoto(ps[k]);if(b)got[k]={n:ps[k].n,crc:crc32(b),size:b.length,b:new Blob([b])};done++;say()}}));
   const ok=got.filter(Boolean),miss=ps.length-ok.length;
   if(!ok.length){toast('抓不到照片，請檢查網路後再按一次');return}
   const a=document.createElement('a');a.href=URL.createObjectURL(zip(ok,d));a.download=`${DATA&&DATA.name||'照片'}_${d.endsWith('00')?ps[0].l||d:d.replace(/\./g,'')}.zip`;
@@ -476,8 +511,9 @@ let md=null;S.addEventListener('mousedown',e=>{if(sc>1){md={x:e.clientX,y:e.clie
 addEventListener('mousemove',e=>{if(md){tx=md.tx+e.clientX-md.x;ty=md.ty+e.clientY-md.y;lim();put()}});addEventListener('mouseup',()=>md=null);
 S.addEventListener('scroll',()=>{if(sc==1&&im&&img()!==im)pick()});
 window.lbReset=()=>{if(im){im.style.transform='';}im=null;sc=1;tx=ty=0;S.style.overflowX=''}}
-$('lbd').onclick=()=>{const p=ctx[cur()];if(p)location.href=DL(p.id)};
-$('vod').onclick=()=>{const v=vlist[vcur()];if(v)location.href=DL(v.id)};
+$('svx').onclick=svoff;
+$('lbd').onclick=()=>{const p=ctx[cur()];if(!p)return;if(touch&&canFiles())savePhotos([p]);else location.href=DL(p.id)};
+$('vod').onclick=()=>{const v=vlist[vcur()];if(!v)return;if(touch)toast('影片會存到「檔案」App，不會直接進相簿');location.href=DL(v.id)};
 
 /* videos */
 const vd=d=>{const[y,m,dd]=d.split('.');return +m?(dd?`${+m}/${+dd}`:`${+m}月`):y};
