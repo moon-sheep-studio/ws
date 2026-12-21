@@ -247,7 +247,7 @@ let BEST=[],YEARS=[],DATA=null;
 const WK='日一二三四五六';
 const COLS={3:9,4:5,5:3,6:1};
 let P=[],A=[],V=[],z=5,vy='all',vlim=12,ctx=[],vlist=[];
-const toast=m=>{const t=$('toast');t.textContent=m;t.style.display='block';clearTimeout(toast.h);toast.h=setTimeout(()=>t.style.display='none',2400+m.length*60)};
+const toast=(m,keep)=>{const t=$('toast');t.textContent=m;t.style.display='block';clearTimeout(toast.h);if(!keep)toast.h=setTimeout(()=>t.style.display='none',2400+m.length*60)};
 const gb=mb=>mb>=1000?(mb/1000).toFixed(1)+' GB':mb+' MB';
 const ym=d=>{const[y,m]=d.split('.');return m=='00'?y+' 其他':`${y}年${+m}月`};
 const dayLabel=p=>{const[y,m,d]=p.d.split('.');if(d=='00')return p.l||'其他';const w=new Date(+y,+m-1,+d).getDay();return `${+m}月${+d}日 週${WK[w]}`};
@@ -352,10 +352,36 @@ const touch=matchMedia('(pointer:coarse)').matches;
 function dlDay(d){
   const ps=P.filter(p=>p.d==d);if(!ps.length)return;
   if(touch){toast(`手機一次只能存一張：點開照片按「下載原檔」。要整天 ${ps.length} 張一次下載，請用電腦開這個頁面`);return}
-  if(!confirm(`要下載這天的 ${ps.length} 張原檔嗎？\n瀏覽器如果問「允許下載多個檔案」，請按允許。`))return;
-  let i=0;const next=()=>{if(i>=ps.length){toast(`${ps.length} 張都送出下載了`);return}
-    const f=document.createElement('iframe');f.style.display='none';f.src=DL(ps[i].id);document.body.appendChild(f);setTimeout(()=>f.remove(),60000);
-    i++;toast(`下載中 ${i} / ${ps.length}`);setTimeout(next,900)};next();
+  if(dlDay.busy){toast('上一份還在打包，等它好了再按');return}
+  if(!confirm(`要下載這天的 ${ps.length} 張原檔嗎？\n會打包成一個 zip 檔，張數多要等一下，請先不要關掉頁面。`))return;
+  dlDay.busy=true;zipDay(d,ps).catch(()=>toast('打包失敗，請再按一次')).finally(()=>dlDay.busy=false);
+}
+// 逐張抓原檔、在瀏覽器裡包成一個 zip：不靠隱藏視窗，也不會被「允許下載多個檔案」擋住。=d 是原檔（與 Drive 下載的檔案相同）
+async function zipDay(d,ps){
+  const got=[];let i=0,done=0;
+  const one=async p=>{for(let t=0;t<4;t++){try{
+      const r=await fetch(`https://lh3.googleusercontent.com/d/${encodeURIComponent(p.id)}=d`,{credentials:'omit'});
+      if(r.ok&&!/^text\/html/.test(r.headers.get('content-type')||''))return new Uint8Array(await r.arrayBuffer());
+    }catch(e){}await new Promise(r=>setTimeout(r,1500*(t+1)))}return null};
+  const say=()=>toast(`下載中 ${done} / ${ps.length} 張，請先不要關掉頁面`,true);say();
+  await Promise.all([0,1,2].map(async()=>{while(i<ps.length){const k=i++,b=await one(ps[k]);if(b)got[k]={n:ps[k].n,crc:crc32(b),size:b.length,b:new Blob([b])};done++;say()}}));
+  const ok=got.filter(Boolean),miss=ps.length-ok.length;
+  if(!ok.length){toast('抓不到照片，請檢查網路後再按一次');return}
+  const a=document.createElement('a');a.href=URL.createObjectURL(zip(ok,d));a.download=`${DATA&&DATA.name||'照片'}_${d.endsWith('00')?ps[0].l||d:d.replace(/\./g,'')}.zip`;
+  document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),600000);
+  toast(miss?`存好 ${ok.length} 張，有 ${miss} 張沒抓到，請再按一次`:`${ok.length} 張已存成一個 zip 檔，在下載資料夾`);
+}
+const CRCT=Uint32Array.from({length:256},(_,n)=>{for(let k=0;k<8;k++)n=n&1?0xEDB88320^(n>>>1):n>>>1;return n});
+const crc32=b=>{let c=-1;for(let i=0;i<b.length;i++)c=CRCT[(c^b[i])&255]^(c>>>8);return ~c>>>0};
+function zip(fs,d){
+  const[y,m,dd]=d.split('.').map(Number),dt=((y-1980)<<9)|((m||1)<<5)|(dd||1),out=[],cen=[];let off=0,cl=0;
+  for(const f of fs){
+    const n=new TextEncoder().encode(f.n),H=(sig,c)=>{const v=new DataView(new ArrayBuffer(c?46:30));let o=0;const w=x=>{v.setUint16(o,x,true);o+=2},l=x=>{v.setUint32(o,x,true);o+=4};
+      l(sig);if(c)w(20);w(20);w(0x800);w(0);w(0);w(dt);l(f.crc);l(f.size);l(f.size);w(n.length);w(0);if(c){w(0);w(0);w(0);l(0);l(off)}return v.buffer};
+    out.push(H(0x04034b50),n,f.b);cen.push(H(0x02014b50,1),n);off+=30+n.length+f.size;cl+=46+n.length;
+  }
+  const e=new DataView(new ArrayBuffer(22));e.setUint32(0,0x06054b50,true);e.setUint16(8,fs.length,true);e.setUint16(10,fs.length,true);e.setUint32(12,cl,true);e.setUint32(16,off,true);
+  return new Blob([...out,...cen,e.buffer],{type:'application/zip'});
 }
 const wf=()=>Math.min(3,Math.max(1,innerWidth/500));
 const group=f=>{const m=new Map();for(const p of P){const k=f(p);if(!m.has(k))m.set(k,[]);m.get(k).push(p)}return [...m]};
