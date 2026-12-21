@@ -120,6 +120,9 @@ h2{font-size:24px;font-weight:700;margin:26px 0 12px;line-height:1.2}
 .chips button.on{background:var(--ink);color:var(--bg)}
 .reels{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:2px;margin:0 calc(-1*max(16px,env(safe-area-inset-left)))}
 @media(min-width:700px){.reels{grid-template-columns:repeat(5,minmax(0,1fr));margin:0}}
+.reels .yh{grid-column:1/-1;position:sticky;top:51px;z-index:5;margin:0;padding:8px 16px;display:flex;align-items:baseline;gap:10px;background:var(--bar);backdrop-filter:saturate(180%) blur(20px);-webkit-backdrop-filter:saturate(180%) blur(20px);font-weight:700;font-size:19px}
+.reels .yh small{font-weight:400;font-size:13px;color:var(--mute)}
+@media(min-width:700px){.reels .yh{padding:8px 0}}
 .rt{position:relative;aspect-ratio:9/16;overflow:hidden;text-align:left;color:#fff}
 .rt img,.rt video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .rt:after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,transparent 55%,rgba(0,0,0,.65))}
@@ -555,7 +558,8 @@ const HUES=[350,165,28,205,8,140];const hue=s=>{let h=0;for(const c of s)h=(h*31
 function reels(){
   const q=$('q').value.trim();
   vlist=V.filter(v=>(vy=='all'||v.y==vy)&&(!q||v.t.includes(q)||(v.l||'').includes(q)));
-  $('reels').innerHTML=vlist.map((v,i)=>`<button class="rt" data-i="${i}" data-t="${esc(v.t)}"><img src="${TH(v.p||v.id,v.p?361:360)}" loading="lazy" alt=""><span class="dd">${vd(v.d)}</span><span class="pl">${dur(v.s)}</span><span class="tt">${esc(v.t)}</span></button>`).join('')||'<p class="note">找不到這支，換個字試試</p>';
+  const yc={};vlist.forEach(v=>yc[v.y]=(yc[v.y]||0)+1);
+  $('reels').innerHTML=vlist.map((v,i)=>(i==0||vlist[i-1].y!=v.y?`<h3 class="yh">${v.y=='0000'?'日期不明':v.y}<small>${yc[v.y]} 支</small></h3>`:'')+`<button class="rt" data-i="${i}" data-t="${esc(v.t)}"><img src="${TH(v.p||v.id,v.p?361:360)}" loading="lazy" alt=""><span class="dd">${vd(v.d)}</span><span class="pl">${dur(v.s)}</span><span class="tt">${esc(v.t)}</span></button>`).join('')||'<p class="note">找不到這支，換個字試試</p>';
   $('reels').querySelectorAll('.rt img').forEach(im=>im.onerror=()=>{const b=im.closest('.rt'),t=b.dataset.t;b.classList.add('ty');b.style.background=`linear-gradient(160deg,hsl(${hue(t)} 70% 62%),hsl(${(hue(t)+20)%360} 60% 36%))`;im.remove();b.insertAdjacentHTML('beforeend',`<strong>${esc(t)}</strong>`)});
 }
 $('reels').onclick=e=>{const b=e.target.closest('.rt');if(b)openV(+b.dataset.i)};
