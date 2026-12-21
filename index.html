@@ -523,13 +523,13 @@ const HUES=[350,165,28,205,8,140];const hue=s=>{let h=0;for(const c of s)h=(h*31
 function reels(){
   const q=$('q').value.trim();
   vlist=V.filter(v=>(vy=='all'||v.y==vy)&&(!q||v.t.includes(q)||(v.l||'').includes(q)));
-  $('reels').innerHTML=vlist.slice(0,vlim).map((v,i)=>`<button class="rt" data-i="${i}" data-t="${esc(v.t)}"><img src="${TH(v.p||v.id,360)}" loading="lazy" alt=""><span class="dd">${vd(v.d)}</span><span class="pl">${dur(v.s)}</span><span class="tt">${esc(v.t)}</span></button>`).join('')||'<p class="note">找不到這支，換個字試試</p>';
+  $('reels').innerHTML=vlist.slice(0,vlim).map((v,i)=>`<button class="rt" data-i="${i}" data-t="${esc(v.t)}"><img src="${TH(v.p||v.id,v.p?361:360)}" loading="lazy" alt=""><span class="dd">${vd(v.d)}</span><span class="pl">${dur(v.s)}</span><span class="tt">${esc(v.t)}</span></button>`).join('')||'<p class="note">找不到這支，換個字試試</p>';
   $('reels').querySelectorAll('.rt img').forEach(im=>im.onerror=()=>{const b=im.closest('.rt'),t=b.dataset.t;b.classList.add('ty');b.style.background=`linear-gradient(160deg,hsl(${hue(t)} 70% 62%),hsl(${(hue(t)+20)%360} 60% 36%))`;im.remove();b.insertAdjacentHTML('beforeend',`<strong>${esc(t)}</strong>`)});
   $('vmore').hidden=vlist.length<=vlim;$('vmore').textContent=`顯示更多（還有 ${vlist.length-vlim} 支）`;
 }
 $('reels').onclick=e=>{const b=e.target.closest('.rt');if(b)openV(+b.dataset.i)};
 function openV(i){
-  $('vstrip').innerHTML=vlist.map((v,k)=>`<div class="vs" data-k="${k}"><img class="pst" src="${TH(v.p||v.id,BIG())}" loading="lazy" alt=""><button class="ply" aria-label="播放"></button><div class="info"><b>${esc(v.t)}</b><span>${esc(vd(v.d))}${v.y&&v.y!='0000'?' · '+v.y:''}${v.s?' · '+dur(v.s):''} · 原檔 ${gb(v.mb)}</span></div></div>`).join('');
+  $('vstrip').innerHTML=vlist.map((v,k)=>`<div class="vs" data-k="${k}"><img class="pst" src="${TH(v.p||v.id,BIG()+(v.p?1:0))}" loading="lazy" alt=""><button class="ply" aria-label="播放"></button><div class="info"><b>${esc(v.t)}</b><span>${esc(vd(v.d))}${v.y&&v.y!='0000'?' · '+v.y:''}${v.s?' · '+dur(v.s):''} · 原檔 ${gb(v.mb)}</span></div></div>`).join('');
   show('vo');requestAnimationFrame(()=>{$('vstrip').scrollTop=i*$('vstrip').clientHeight});
 }
 const vcur=()=>Math.round($('vstrip').scrollTop/$('vstrip').clientHeight);
