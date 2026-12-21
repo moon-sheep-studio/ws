@@ -400,6 +400,35 @@ function savePhotos(ps){
   };
   prep();
 }
+// 手機存影片：Drive 的下載網址不讓網頁讀，所以走 Drive API。金鑰本來就公開，在 Google Cloud 限制成只能讀 Drive、只能從這個網站用
+const GKEY='AIzaSyBURVI5EcqQkdO-nfftkdeHuaqjTf2VBMs',VMAX=300;
+const vsave=v=>touch&&canFiles()&&v.mb<=VMAX;
+async function saveVideo(v){
+  const job=svjob={},off=()=>svjob!=job,mb=n=>Math.round(n/1048576);
+  svbar(`準備中 0 / ${v.mb} MB`);
+  let f=null;
+  try{
+    const r=await fetch(`https://www.googleapis.com/drive/v3/files/${encodeURIComponent(v.id)}?alt=media&key=${GKEY}`,{credentials:'omit',referrerPolicy:'origin'});
+    if(!r.ok)throw 0;
+    const type=r.headers.get('content-type')||'video/mp4',rd=r.body.getReader(),parts=[];let buf=[],bn=0,n=0;
+    for(;;){
+      const{done,value}=await rd.read();if(off()){rd.cancel();return}
+      if(value){buf.push(value);bn+=value.length;n+=value.length;svbar(`準備中 ${mb(n)} / ${v.mb} MB`)}
+      if(done||bn>16e6){parts.push(new Blob(buf));buf=[];bn=0}
+      if(done)break;
+    }
+    f=new File(parts,`${v.d.replace(/\./g,'')}_${v.t.replace(/[\\/:*?"<>|]/g,' ')}.${/quicktime/.test(type)?'mov':'mp4'}`,{type});
+  }catch(e){}
+  if(off())return;
+  const dl=()=>{svoff();toast('改用下載，影片會存到「檔案」App');location.href=DL(v.id)};
+  if(!f){dl();return}
+  const go=async()=>{
+    $('svb').disabled=true;
+    try{await navigator.share({files:[f]});if(!off()){svoff();toast('完成')}}
+    catch(e){if(off())return;if(e.name=='AbortError')svbar('好了，按這裡儲存',go);else dl()}
+  };
+  svbar('好了，按這裡儲存',go);
+}
 // 逐張抓原檔、在瀏覽器裡包成一個 zip：不靠隱藏視窗，也不會被「允許下載多個檔案」擋住。=d 是原檔（與 Drive 下載的檔案相同）
 async function zipDay(d,ps){
   const got=[];let i=0,done=0;
@@ -519,7 +548,7 @@ window.lbReset=()=>{if(im){im.style.transform='';}im=null;sc=1;tx=ty=0;S.style.o
 $('svx').onclick=svoff;
 if(touch&&canFiles())$('lbd').textContent='存到照片';
 $('lbd').onclick=()=>{const p=ctx[cur()];if(!p)return;if(touch&&canFiles())savePhotos([p]);else location.href=DL(p.id)};
-$('vod').onclick=()=>{const v=vlist[vcur()];if(!v)return;if(touch)toast('影片會存到「檔案」App，不會直接進相簿');location.href=DL(v.id)};
+$('vod').onclick=()=>{const v=vlist[vcur()];if(!v)return;if(vsave(v)){saveVideo(v);return}if(touch)toast('影片會存到「檔案」App，不會直接進相簿');location.href=DL(v.id)};
 
 /* videos */
 const vd=d=>{const[y,m,dd]=d.split('.');return +m?(dd?`${+m}/${+dd}`:`${+m}月`):y};
@@ -535,13 +564,14 @@ function reels(){
 $('reels').onclick=e=>{const b=e.target.closest('.rt');if(b)openV(+b.dataset.i)};
 function openV(i){
   $('vstrip').innerHTML=vlist.map((v,k)=>`<div class="vs" data-k="${k}"><img class="pst" src="${TH(v.p||v.id,BIG()+(v.p?1:0))}" loading="lazy" alt=""><button class="ply" aria-label="播放"></button><div class="info"><b>${esc(v.t)}</b><span>${esc(vd(v.d))}${v.y&&v.y!='0000'?' · '+v.y:''}${v.s?' · '+dur(v.s):''} · 原檔 ${gb(v.mb)}</span></div></div>`).join('');
-  show('vo');requestAnimationFrame(()=>{$('vstrip').scrollTop=i*$('vstrip').clientHeight});
+  show('vo');requestAnimationFrame(()=>{$('vstrip').scrollTop=i*$('vstrip').clientHeight});vlab(i);
 }
 const vcur=()=>Math.round($('vstrip').scrollTop/$('vstrip').clientHeight);
+const vlab=k=>{const v=vlist[k];if(v)$('vod').textContent=vsave(v)?'存到照片':'下載原檔'};
 function stopV(){$('vstrip').querySelectorAll('iframe').forEach(f=>f.remove())}
 $('vstrip').onclick=e=>{const b=e.target.closest('.ply');if(!b)return;stopV();const s=b.closest('.vs'),v=vlist[+s.dataset.k];
   s.insertAdjacentHTML('beforeend',`<iframe src="${PV(v.id)}" allow="autoplay; fullscreen" allowfullscreen referrerpolicy="no-referrer"></iframe>`)};
-$('vstrip').addEventListener('scroll',()=>{clearTimeout(stopV.t);stopV.t=setTimeout(()=>{const k=vcur();$('vstrip').querySelectorAll('iframe').forEach(f=>{if(+f.closest('.vs').dataset.k!=k)f.remove()})},150)});
+$('vstrip').addEventListener('scroll',()=>{clearTimeout(stopV.t);stopV.t=setTimeout(()=>{const k=vcur();vlab(k);$('vstrip').querySelectorAll('iframe').forEach(f=>{if(+f.closest('.vs').dataset.k!=k)f.remove()})},150)});
 $('vup').onclick=()=>{const s=$('vstrip');s.scrollTo({top:(vcur()-1)*s.clientHeight,behavior:'smooth'})};
 $('vdn').onclick=()=>{const s=$('vstrip');s.scrollTo({top:(vcur()+1)*s.clientHeight,behavior:'smooth'})};
 
