@@ -244,7 +244,7 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'
 // ★ 部署 Apps Script 後，把網頁應用程式網址貼在這裡
 const API='https://script.google.com/macros/s/AKfycbzC9n8521kqkU4Lo6FRmDR2WJOqy9j8EcfSCw15wfwwvgdBQ_oFKACSsqeZynJhfgMWvg/exec';
 const KEY=(new URLSearchParams(location.search).get('k')||'').replace(/[^A-Za-z0-9]/g,'');
-const TH=(id,w)=>`https://drive.google.com/thumbnail?id=${encodeURIComponent(id)}&sz=w${w}`;
+const TH=(id,w)=>`https://lh3.googleusercontent.com/d/${encodeURIComponent(id)}=w${w}`;
 const DL=id=>`https://drive.google.com/uc?export=download&id=${encodeURIComponent(id)}`;
 const PV=id=>`https://drive.google.com/file/d/${encodeURIComponent(id)}/preview`;
 const BIG=()=>Math.min(2400,Math.round(Math.max(innerWidth,innerHeight)*Math.min(2,devicePixelRatio||1)/100)*100);
