@@ -172,6 +172,13 @@ footer b{display:block;color:var(--ink);font-size:17px;margin-bottom:4px}
 .vs iframe{position:absolute;left:0;right:0;top:56px;bottom:150px;width:100%;height:calc(100% - 206px);border:0;z-index:2;background:#000}
 .vnav{position:absolute;right:10px;top:50%;transform:translateY(-50%);z-index:4;display:flex;flex-direction:column;gap:10px}
 .vnav button{width:44px;height:44px;border-radius:50%;background:rgba(255,255,255,.16);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);color:#fff;font-size:20px}
+.carw{position:relative}
+.cnav{display:none;position:absolute;top:calc(50% - 34px);width:44px;height:44px;border-radius:50%;background:var(--bar);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);box-shadow:0 2px 10px rgba(0,0,0,.25);font-size:26px;line-height:1;z-index:2}
+.cnav.l{left:-10px}.cnav.r{right:-10px}
+@media(hover:hover) and (pointer:fine){.cnav{display:grid;place-items:center}.car{cursor:grab}.car.drag{cursor:grabbing;scroll-snap-type:none}.car.drag img{pointer-events:none}}
+.cnav[disabled]{opacity:0;pointer-events:none}
+@media(pointer:coarse){.dld{display:none}}
+.dld{float:right;font-size:13px;font-weight:500;color:var(--acc);padding:2px 0 2px 10px}
 </style>
 </head>
 <body>
@@ -197,7 +204,7 @@ footer b{display:block;color:var(--ink);font-size:17px;margin-bottom:4px}
 
 <section class="pad wrap" id="bestsec">
   <h2>精選</h2>
-  <div class="car" id="car"></div>
+  <div class="carw"><div class="car" id="car"></div><button class="cnav l" id="carl" aria-label="上一張">‹</button><button class="cnav r" id="carr" aria-label="下一張">›</button></div>
 </section>
 
 <div class="tabs pad" id="tabs">
@@ -240,7 +247,7 @@ let BEST=[],YEARS=[],DATA=null;
 const WK='日一二三四五六';
 const COLS={3:9,4:5,5:3,6:1};
 let P=[],A=[],V=[],z=5,vy='all',vlim=12,ctx=[],vlist=[];
-const toast=m=>{const t=$('toast');t.textContent=m;t.style.display='block';clearTimeout(toast.h);toast.h=setTimeout(()=>t.style.display='none',2400)};
+const toast=m=>{const t=$('toast');t.textContent=m;t.style.display='block';clearTimeout(toast.h);toast.h=setTimeout(()=>t.style.display='none',2400+m.length*60)};
 const gb=mb=>mb>=1000?(mb/1000).toFixed(1)+' GB':mb+' MB';
 const ym=d=>{const[y,m]=d.split('.');return m=='00'?y+' 其他':`${y}年${+m}月`};
 const dayLabel=p=>{const[y,m,d]=p.d.split('.');if(d=='00')return p.l||'其他';const w=new Date(+y,+m-1,+d).getDay();return `${+m}月${+d}日 週${WK[w]}`};
@@ -296,7 +303,13 @@ function init(){
   $('bestsec').hidden=!BEST.length;
   const best=BEST;
   $('car').innerHTML=best.map((p,i)=>`<button data-i="${i}"><img src="${TH(p.id,640)}" loading="lazy" alt=""><small>${esc(full(p))}</small></button>`).join('');
-  $('car').onclick=e=>{const b=e.target.closest('button');if(b)openLB(best,+b.dataset.i)};
+  {const C=$('car'),step=()=>Math.max(200,C.clientWidth*.8),upd=()=>{$('carl').disabled=C.scrollLeft<4;$('carr').disabled=C.scrollLeft+C.clientWidth>C.scrollWidth-4};
+   $('carl').onclick=()=>C.scrollBy({left:-step(),behavior:'smooth'});$('carr').onclick=()=>C.scrollBy({left:step(),behavior:'smooth'});
+   C.addEventListener('scroll',()=>requestAnimationFrame(upd),{passive:true});setTimeout(upd,300);
+   let d=null;C.addEventListener('pointerdown',e=>{if(e.pointerType!='mouse')return;d={x:e.clientX,s:C.scrollLeft,m:0}});
+   addEventListener('pointermove',e=>{if(!d)return;const dx=e.clientX-d.x;if(Math.abs(dx)>4){d.m=1;C.classList.add('drag')}if(d.m)C.scrollLeft=d.s-dx});
+   addEventListener('pointerup',()=>{if(!d)return;const m=d.m;d=null;setTimeout(()=>C.classList.remove('drag'),0);if(m)C._moved=Date.now()});}
+  $('car').onclick=e=>{if(Date.now()-($('car')._moved||0)<200)return;const b=e.target.closest('button');if(b)openLB(best,+b.dataset.i)};
   $('tabs').onclick=e=>{const b=e.target.closest('[data-t]');if(b)tab(b.dataset.t)};
   $('lv').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.zz)setZ(z+ +b.dataset.zz);else setZ(+b.dataset.l)};
   $('vchips').innerHTML=['all',...YEARS].map(y=>`<button data-y="${y}" class="${y=='all'?'on':''}">${y=='all'?'全部':y}</button>`).join('');
@@ -318,7 +331,7 @@ function lib(anchor){
     h=`<div class="when" id="when"></div><div class="all ${z==6?'c1':''}" style="--c:${c}">${P.map((p,i)=>z==6?`<button data-i="${i}" data-d="${p.d}"><img src="${TH(p.id,BIG())}" loading="lazy" alt=""></button>`:mk(p,i)).join('')}</div>`;
   }else if(z==2){
     const g=group(p=>p.d);
-    h=`<div class="when" id="when"></div><div class="pad days">`+g.map(([d,ps])=>`<div class="day" data-d="${d}"><h3>${esc(dayLabel(ps[0]))}${ps[0].l&&!d.endsWith('00')?`<em>${esc(ps[0].l)}</em>`:''}<small>${d.slice(0,4)} · ${count(d)} 張</small></h3><div class="dg">${dayTiles(d,ps)}</div></div>`).join('')+`</div>`;
+    h=`<div class="when" id="when"></div><div class="pad days">`+g.map(([d,ps])=>`<div class="day" data-d="${d}"><h3>${esc(dayLabel(ps[0]))}${ps[0].l&&!d.endsWith('00')?`<em>${esc(ps[0].l)}</em>`:''}<button class="dld" data-dl="${d}">下載這天</button><small>${d.slice(0,4)} · ${count(d)} 張</small></h3><div class="dg">${dayTiles(d,ps)}</div></div>`).join('')+`</div>`;
   }else if(z==1){
     const g=group(p=>p.d.slice(0,7));
     h=`<div class="pad"><div class="cards m">`+g.map(([m,ps])=>`<button class="card" data-m="${m}" data-d="${ps[0].d}"><img src="${TH(ps[0].id,800)}" loading="lazy" alt=""><div><b>${esc(ym(m+'.01').replace(/^\d+年/,''))}</b><span>${m.slice(0,4)} · ${count(m)} 張</span></div></button>`).join('')+`</div></div>`;
@@ -335,6 +348,15 @@ const openDays=new Set();
 function dayTiles(d,ps){const n=5,all=openDays.has(d)||ps.length<=n;
   return (all?ps:ps.slice(0,n)).map((p,k)=>{const i=P.indexOf(p),more=!all&&k==n-1;
     return `<button data-i="${i}" data-d="${p.d}" ${more?`data-more="${d}" aria-label="顯示這天全部 ${ps.length} 張"`:''}><img src="${TH(p.id,k==0?800:400)}" loading="lazy" alt="">${more?`<span class="mo">+${ps.length-n+1}</span>`:''}</button>`}).join('')}
+const touch=matchMedia('(pointer:coarse)').matches;
+function dlDay(d){
+  const ps=P.filter(p=>p.d==d);if(!ps.length)return;
+  if(touch){toast(`手機一次只能存一張：點開照片按「下載原檔」。要整天 ${ps.length} 張一次下載，請用電腦開這個頁面`);return}
+  if(!confirm(`要下載這天的 ${ps.length} 張原檔嗎？\n瀏覽器如果問「允許下載多個檔案」，請按允許。`))return;
+  let i=0;const next=()=>{if(i>=ps.length){toast(`${ps.length} 張都送出下載了`);return}
+    const f=document.createElement('iframe');f.style.display='none';f.src=DL(ps[i].id);document.body.appendChild(f);setTimeout(()=>f.remove(),60000);
+    i++;toast(`下載中 ${i} / ${ps.length}`);setTimeout(next,900)};next();
+}
 const wf=()=>Math.min(3,Math.max(1,innerWidth/500));
 const group=f=>{const m=new Map();for(const p of P){const k=f(p);if(!m.has(k))m.set(k,[]);m.get(k).push(p)}return [...m]};
 const count=pre=>A.filter(p=>p.d.startsWith(pre)).length;
@@ -342,6 +364,7 @@ $('lib').onclick=e=>{
   const b=e.target.closest('button');if(!b)return;
   if(b.dataset.y){z=1;lib(b.dataset.y);return}
   if(b.dataset.m){z=2;lib(b.dataset.m);return}
+  if(b.dataset.dl){dlDay(b.dataset.dl);return}
   if(b.dataset.more){const d=b.dataset.more;openDays.add(d);b.closest('.dg').innerHTML=dayTiles(d,P.filter(p=>p.d==d));rail();return}
   openLB(P,+b.dataset.i);
 };
@@ -437,13 +460,13 @@ const HUES=[350,165,28,205,8,140];const hue=s=>{let h=0;for(const c of s)h=(h*31
 function reels(){
   const q=$('q').value.trim();
   vlist=V.filter(v=>(vy=='all'||v.y==vy)&&(!q||v.t.includes(q)||(v.l||'').includes(q)));
-  $('reels').innerHTML=vlist.slice(0,vlim).map((v,i)=>`<button class="rt" data-i="${i}" data-t="${esc(v.t)}"><img src="${TH(v.id,360)}" loading="lazy" alt=""><span class="dd">${vd(v.d)}</span><span class="pl">${dur(v.s)}</span><span class="tt">${esc(v.t)}</span></button>`).join('')||'<p class="note">找不到這支，換個字試試</p>';
+  $('reels').innerHTML=vlist.slice(0,vlim).map((v,i)=>`<button class="rt" data-i="${i}" data-t="${esc(v.t)}"><img src="${TH(v.p||v.id,360)}" loading="lazy" alt=""><span class="dd">${vd(v.d)}</span><span class="pl">${dur(v.s)}</span><span class="tt">${esc(v.t)}</span></button>`).join('')||'<p class="note">找不到這支，換個字試試</p>';
   $('reels').querySelectorAll('.rt img').forEach(im=>im.onerror=()=>{const b=im.closest('.rt'),t=b.dataset.t;b.classList.add('ty');b.style.background=`linear-gradient(160deg,hsl(${hue(t)} 70% 62%),hsl(${(hue(t)+20)%360} 60% 36%))`;im.remove();b.insertAdjacentHTML('beforeend',`<strong>${esc(t)}</strong>`)});
   $('vmore').hidden=vlist.length<=vlim;$('vmore').textContent=`顯示更多（還有 ${vlist.length-vlim} 支）`;
 }
 $('reels').onclick=e=>{const b=e.target.closest('.rt');if(b)openV(+b.dataset.i)};
 function openV(i){
-  $('vstrip').innerHTML=vlist.map((v,k)=>`<div class="vs" data-k="${k}"><img class="pst" src="${TH(v.id,BIG())}" loading="lazy" alt=""><button class="ply" aria-label="播放"></button><div class="info"><b>${esc(v.t)}</b><span>${esc(vd(v.d))}${v.y&&v.y!='0000'?' · '+v.y:''}${v.s?' · '+dur(v.s):''} · 原檔 ${gb(v.mb)}</span></div></div>`).join('');
+  $('vstrip').innerHTML=vlist.map((v,k)=>`<div class="vs" data-k="${k}"><img class="pst" src="${TH(v.p||v.id,BIG())}" loading="lazy" alt=""><button class="ply" aria-label="播放"></button><div class="info"><b>${esc(v.t)}</b><span>${esc(vd(v.d))}${v.y&&v.y!='0000'?' · '+v.y:''}${v.s?' · '+dur(v.s):''} · 原檔 ${gb(v.mb)}</span></div></div>`).join('');
   show('vo');requestAnimationFrame(()=>{$('vstrip').scrollTop=i*$('vstrip').clientHeight});
 }
 const vcur=()=>Math.round($('vstrip').scrollTop/$('vstrip').clientHeight);
