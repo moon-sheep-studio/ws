@@ -4,7 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex,nofollow">
-<title>作品集</title>
+<title>羊の作品集</title>
+<link rel="icon" type="image/png" sizes="32x32" href="icon-32.png">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta name="referrer" content="no-referrer">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -291,7 +294,7 @@ function start(D){
   BEST=(D.best||[]).map(id=>byId[id]).filter(Boolean);
   if(!BEST.length){const seen=new Set();for(const p of P){if(p.d.endsWith('00')||seen.has(p.d)||!(p.r&&p.r<.9))continue;seen.add(p.d);BEST.push(p);if(BEST.length>=12)break}}
   const cover=byId[D.cover]||BEST[0]||P[0];
-  document.title=`${D.name} 作品集`;
+  document.title=`${D.name} 羊の作品集`;
   $('who').textContent=D.name;
   if(cover){$('cvimg').src=TH(cover.id,1600);$('cover').style.setProperty('--cv',`url("${TH(cover.id,400)}")`);$('cvimg').alt=D.name}
   $('boot').hidden=true;$('page').hidden=false;
