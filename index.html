@@ -45,6 +45,20 @@ button{font:inherit;color:inherit;cursor:pointer;background:none;border:0;paddin
 
 h2{font-size:24px;font-weight:700;margin:26px 0 12px;line-height:1.2}
 .how{list-style:none;margin:0 0 16px;padding:0;display:grid;gap:10px}.how li{display:flex;gap:8px}.how i{font-style:normal;display:inline-block}.how span:first-child{flex:0 0 1.4em}
+.a2btn:not([hidden]){display:inline-flex;align-items:center;gap:6px;margin:4px 0 6px;padding:11px 20px;min-height:44px;border-radius:999px;background:var(--bg2);border:1px solid var(--line);font-size:15px;font-weight:700}
+.sh{position:fixed;inset:0;z-index:70;visibility:hidden;transition:visibility 0s .3s}
+.sh.open{visibility:visible;transition:none}
+.sh .bd{position:absolute;inset:0;background:rgba(0,0,0,.4);opacity:0;transition:opacity .3s}
+.sh.open .bd{opacity:1}
+.sh .cd{position:absolute;left:0;right:0;bottom:0;max-width:520px;margin:0 auto;background:var(--bg);color:var(--ink);border-radius:20px 20px 0 0;padding:8px 22px max(24px,env(safe-area-inset-bottom));transform:translateY(100%);transition:transform .3s cubic-bezier(.2,.8,.2,1)}
+.sh.open .cd{transform:none}
+.sh .gr{width:38px;height:5px;border-radius:3px;background:var(--line);margin:0 auto 14px}
+.sh h3{margin:0 0 14px;font-size:19px;display:flex;align-items:center}.sh h3 button{margin-left:auto;width:32px;height:32px;border-radius:50%;background:var(--bg2);font-size:15px;color:var(--mute)}
+.sh .tip{background:var(--bg2);border-radius:12px;padding:10px 12px;font-size:14px;margin-bottom:14px}
+.st{list-style:none;margin:0;padding:0;display:grid;gap:14px}
+.st li{display:flex;align-items:center;gap:12px;font-size:16px}
+.st b{flex:0 0 28px;height:28px;border-radius:50%;background:var(--ink);color:var(--bg);display:grid;place-items:center;font-size:14px}
+.st svg{width:22px;height:22px;vertical-align:-5px;margin:0 2px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .car{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;padding-bottom:6px}
 .car::-webkit-scrollbar{display:none}
 .car button{flex:0 0 min(64vw,300px);scroll-snap-align:start}
@@ -217,6 +231,7 @@ footer b{display:block;color:var(--ink);font-size:17px;margin-bottom:4px}
     <li><span>✨</span><span><i>之後拍到新的會自動出現，</i><i>還會告訴妳多了幾張～</i></span></li>
   </ul>
   <p class="sig">— 月月羊🐑</p>
+  <button class="a2btn" id="a2hs" hidden>📌 加到主畫面</button>
 </section>
 
 <section class="pad wrap" id="bestsec">
@@ -241,6 +256,7 @@ footer b{display:block;color:var(--ink);font-size:17px;margin-bottom:4px}
 <footer><b>月月羊🐑</b></footer>
 </div>
 
+<div class="sh" id="a2" role="dialog" aria-modal="true" aria-labelledby="a2t"><div class="bd" data-x></div><div class="cd"><div class="gr"></div><h3><span id="a2t">加到主畫面</span><button data-x aria-label="關閉">✕</button></h3><div id="a2c"></div></div></div>
 <div class="rail" id="rail"><span class="knob" id="knob"></span><span class="bub" id="bub"></span></div>
 <div class="lv" id="lv"><button data-zz="-1" aria-label="縮小">－</button><button data-l="0">年</button><button data-l="1">月</button><button data-l="2">日</button><button data-l="5">所有照片</button><button data-zz="1" aria-label="放大">＋</button></div>
 
@@ -375,6 +391,14 @@ function dlDay(d){
 const INAPP=/ Line\/|Instagram|FBAN|FBAV/.test(navigator.userAgent);
 const IOS=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform=='MacIntel'&&navigator.maxTouchPoints>1);
 const canFiles=()=>{try{return navigator.canShare({files:[new File(['x'],'x.jpg',{type:'image/jpeg'})]})}catch(e){return false}};
+// 加到主畫面（只做 iPhone／iPad）
+{const STAND=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+ const ico={share:'<svg viewBox="0 0 24 24"><path d="M8 9H6v11h12V9h-2M12 3v12M8.5 6.5 12 3l3.5 3.5"/></svg>',add:'<svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="4"/><path d="M12 8.5v7M8.5 12h7"/></svg>',more:'<svg viewBox="0 0 24 24" style="fill:currentColor;stroke:none"><circle cx="5.5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="18.5" cy="12" r="1.8"/></svg>'};
+ if(IOS&&!STAND){$('a2hs').hidden=false;
+  $('a2c').innerHTML=(INAPP?'<div class="tip">現在是在 LINE／IG 裡面打開的，要先按右上角的選單，選「用 Safari 開啟」，再照下面做</div>':'')+'<ol class="st">'+[`按下方的「分享」${ico.share}<br><small style="color:var(--mute)">沒看到的話，先按 ${ico.more} 再找「分享」</small>`,`往下滑，選「加入主畫面」${ico.add}`,'按右上角的「加入」'].map((t,i)=>`<li><b>${i+1}</b><span>${t}</span></li>`).join('')+'</ol>';
+  $('a2hs').onclick=()=>$('a2').classList.add('open');
+  $('a2').onclick=e=>{if(e.target.closest('[data-x]'))$('a2').classList.remove('open')};
+ }}
 async function getPhoto(p){for(let t=0;t<4;t++){try{
     const r=await fetch(`https://lh3.googleusercontent.com/d/${encodeURIComponent(p.id)}=d`,{credentials:'omit'});
     if(r.ok&&!/^text\/html/.test(r.headers.get('content-type')||''))return new Uint8Array(await r.arrayBuffer());
