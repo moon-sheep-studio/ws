@@ -49,12 +49,23 @@ button{font:inherit;color:inherit;cursor:pointer;background:none;border:0;paddin
 .cbar i.done:after{width:100%}.cbar i.on:after{animation:cbar 5s linear forwards}
 .cbar.still i.on:after{animation:none;width:100%}
 @keyframes cbar{to{width:100%}}
-.cdots{display:none!important}
+.cover:not(.vb) .cdots{display:none!important}
 .cdn{position:absolute;z-index:2;right:10px;bottom:22px;width:44px;height:44px;display:grid;place-items:center;color:#fff;opacity:.85;animation:cdn 2.2s ease-in-out infinite}
 .cdn svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(0 1px 2px rgba(0,0,0,.5))}
 @keyframes cdn{0%,100%{transform:translateY(0)}50%{transform:translateY(5px)}}
 @media(prefers-reduced-motion:reduce){.cdn{animation:none}}
 .cover.vb .cdn{display:none}
+/* 電腦版：9:16 卡片一排，露出下一張 */
+.cvd{display:none;position:relative}
+.cover.vb{height:auto;background:var(--bg);overflow:visible;cursor:auto}
+.cover.vb:before,.cover.vb:after,.cover.vb .cvs,.cover.vb .cbar{display:none}
+.cover.vb .cvd{display:block;padding-top:24px}
+.cvd .car{gap:12px;padding:0 16px 0 clamp(16px,4vw,64px);scroll-padding-left:clamp(16px,4vw,64px)}
+.cvd .car button{flex:0 0 auto;height:min(72vh,820px);aspect-ratio:9/16;scroll-snap-align:start}
+.cvd .car img{width:100%;height:100%;aspect-ratio:auto;object-fit:cover;border-radius:16px}
+.cvd .cnav{top:calc(50% - 22px)}.cvd .cnav.l{left:16px}.cvd .cnav.r{right:16px}
+.cover.vb .cdots{display:flex;position:static;margin-top:10px}.cover.vb .cdots button:after{background:var(--line)}.cover.vb .cdots button.on:after{background:var(--ink)}
+.cover.vb .ct{position:static;color:var(--ink);padding-top:12px;padding-bottom:4px}.cover.vb .ct h1{font-size:72px}
 
 .letter{padding-top:26px;padding-bottom:6px}
 .letter p{margin:0 0 10px;font-size:16px;max-width:36em}
@@ -233,6 +244,7 @@ footer b{display:block;color:var(--ink);font-size:17px;margin-bottom:4px}
 <header class="cover" id="cover">
   <div class="cvs" id="cvs"></div>
   <div class="cbar" id="cbar"></div>
+  <div class="cvd carw"><div class="car" id="cvr"></div><button class="cnav l" id="cvl" aria-label="上一張">‹</button><button class="cnav r" id="cvn" aria-label="下一張">›</button></div>
   <div class="cdots" id="cdots" hidden></div>
   <button class="cdn" id="cdn" aria-label="往下看"><svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></button>
   <div class="ct pad">
@@ -342,34 +354,52 @@ function start(D){
 // 封面＝精選輪播：第一張是設定的封面，之後是其他精選；只預載目前和下一張
 const CV={cur:-1,t:0,vis:true,im:[],db:[],b:0,moved:0};
 function cvLoad(i){const n=SL.length,e=CV.im[(i+n)%n];if(e&&!e.src)e.src=TH(SL[(i+n)%n].id,1600)}
-function cvArm(){clearTimeout(CV.t);$('cbar').classList.toggle('still',matchMedia('(prefers-reduced-motion: reduce)').matches);if(SL.length>1&&!matchMedia('(prefers-reduced-motion: reduce)').matches&&CV.vis&&!document.hidden)CV.t=setTimeout(()=>document.querySelector('.ov.open')?cvArm():cvGo(CV.cur+1),5000)}
+function cvArm(){clearTimeout(CV.t);if(CV.desk)return;$('cbar').classList.toggle('still',matchMedia('(prefers-reduced-motion: reduce)').matches);if(SL.length>1&&!matchMedia('(prefers-reduced-motion: reduce)').matches&&CV.vis&&!document.hidden)CV.t=setTimeout(()=>document.querySelector('.ov.open')?cvArm():cvGo(CV.cur+1),5000)}
 function cvGo(i){const n=SL.length;if(!n)return;i=(i+n)%n;cvLoad(i);cvLoad(i+1);
   if(i!==CV.cur){CV.cur=i;CV.im.forEach((e,k)=>e.classList.toggle('on',k===i));CV.db.forEach((e,k)=>e.classList.toggle('on',k===i));
     $('cover').style.setProperty('--cv',`url("${TH(SL[i].id,400)}")`);
     [...$('cbar').children].forEach((e,k)=>{e.className=k<i?'done':k===i?'':'';if(k===i){void e.offsetWidth;e.className='on'}})}
   cvArm()}
+const DESK=matchMedia('(min-width:800px)');
+function cvDots(){const R=$('cvr');if(!CV.desk||!R.children[0])return;const w=R.children[0].offsetWidth+12,end=R.scrollLeft+R.clientWidth>R.scrollWidth-4,i=end?SL.length-1:Math.min(SL.length-1,Math.round(R.scrollLeft/w));
+  CV.db.forEach((e,k)=>e.classList.toggle('on',k===i));$('cvl').disabled=R.scrollLeft<4;$('cvn').disabled=end}
 function coverShow(){
-  const W=$('cvs'),dots=$('cdots'),n=SL.length;
+  const W=$('cvs'),dots=$('cdots'),n=SL.length,R=$('cvr');
+  CV.desk=DESK.matches;$('cover').classList.toggle('vb',CV.desk);
+  R.innerHTML=CV.desk?SL.map((p,i)=>`<button data-i="${i}"><img src="${TH(p.id,900)}" ${i>5?'loading="lazy"':''} alt="" referrerpolicy="no-referrer"></button>`).join(''):'';
   W.innerHTML=SL.map((p,i)=>`<img alt="${i?'':esc(DATA.name)}" referrerpolicy="no-referrer">`).join('');
   dots.hidden=n<2;dots.innerHTML=n<2?'':SL.map((p,i)=>`<button data-i="${i}" aria-label="第 ${i+1} 張"></button>`).join('');
   $('cbar').innerHTML=n<2?'':SL.map(()=>'<i></i>').join('');
-  CV.im=[...W.children];CV.db=[...dots.children];CV.cur=-1;cvGo(0);
+  if(CV.desk)W.innerHTML='';
+  CV.im=[...W.children];CV.db=[...dots.children];CV.cur=-1;
+  if(CV.desk){clearTimeout(CV.t);R.scrollLeft=0;requestAnimationFrame(cvDots);setTimeout(cvDots,400)}else cvGo(0);
   if(CV.b)return;CV.b=1;
   const C=$('cover');
+  DESK.addEventListener('change',()=>{if(SL.length)coverShow()});
+  // 電腦版卡片列：箭頭、滑鼠拖曳、小圓點、點卡片開大圖
+  const card=()=>(R.children[0]?R.children[0].offsetWidth+12:1);
+  R.addEventListener('scroll',()=>requestAnimationFrame(cvDots),{passive:true});
+  addEventListener('resize',()=>requestAnimationFrame(cvDots));
+  $('cvl').onclick=e=>{e.stopPropagation();R.scrollBy({left:-Math.max(card(),R.clientWidth-card()),behavior:'smooth'})};
+  $('cvn').onclick=e=>{e.stopPropagation();R.scrollBy({left:Math.max(card(),R.clientWidth-card()),behavior:'smooth'})};
+  {let d=null;R.addEventListener('pointerdown',e=>{if(e.pointerType!='mouse')return;d={x:e.clientX,s:R.scrollLeft,m:0}});
+   addEventListener('pointermove',e=>{if(!d)return;const dx=e.clientX-d.x;if(Math.abs(dx)>4){d.m=1;R.classList.add('drag')}if(d.m)R.scrollLeft=d.s-dx});
+   addEventListener('pointerup',()=>{if(!d)return;const m=d.m;d=null;setTimeout(()=>R.classList.remove('drag'),0);if(m)R._moved=Date.now()})}
   new IntersectionObserver(es=>{CV.vis=es[0].isIntersecting;CV.vis?cvArm():clearTimeout(CV.t)},{threshold:.3}).observe(C);
   document.addEventListener('visibilitychange',cvArm);
   $('cdn').onclick=e=>{e.stopPropagation();scrollTo({top:C.offsetHeight,behavior:'smooth'})};
-  dots.onclick=e=>{const b=e.target.closest('button');if(b){e.stopPropagation();cvGo(+b.dataset.i)}};
+  dots.onclick=e=>{const b=e.target.closest('button');if(!b)return;e.stopPropagation();if(CV.desk){const c=R.children[+b.dataset.i];if(c)R.scrollTo({left:c.offsetLeft-R.children[0].offsetLeft,behavior:'smooth'})}else cvGo(+b.dataset.i)};
   let sx=null,sy=0;
   C.addEventListener('pointerdown',e=>{sx=e.clientX;sy=e.clientY;CV.moved=0},{passive:true});
   C.addEventListener('pointermove',e=>{if(sx!=null&&Math.hypot(e.clientX-sx,e.clientY-sy)>10)CV.moved=1},{passive:true});
-  C.addEventListener('pointerup',e=>{if(sx==null)return;const dx=e.clientX-sx,dy=e.clientY-sy;sx=null;
+  C.addEventListener('pointerup',e=>{if(sx==null||CV.desk)return;const dx=e.clientX-sx,dy=e.clientY-sy;sx=null;
     if(Math.abs(dx)>40&&Math.abs(dx)>Math.abs(dy)*1.2)cvGo(CV.cur+(dx<0?1:-1))});
   C.addEventListener('pointercancel',()=>{sx=null});
   C.addEventListener('click',e=>{
+    if(CV.desk){const b=e.target.closest('#cvr button');if(b&&Date.now()-(R._moved||0)>200)openLB(SL,+b.dataset.i);return}
     if(e.target.closest('button')||CV.moved||!SL.length)return;const x=(e.clientX-C.getBoundingClientRect().left)/C.clientWidth;
     if(SL.length>1&&x<.3)cvGo(CV.cur-1);else if(SL.length>1&&x>.7)cvGo(CV.cur+1);else openLB(SL,CV.cur)});
-  addEventListener('keydown',e=>{if(document.querySelector('.ov.open')||scrollY>C.offsetHeight)return;if(e.key=='ArrowRight')cvGo(CV.cur+1);if(e.key=='ArrowLeft')cvGo(CV.cur-1)});
+  addEventListener('keydown',e=>{if(CV.desk||document.querySelector('.ov.open')||scrollY>C.offsetHeight)return;if(e.key=='ArrowRight')cvGo(CV.cur+1);if(e.key=='ArrowLeft')cvGo(CV.cur-1)});
 }
 
 function init(){
