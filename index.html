@@ -5,6 +5,14 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex,nofollow">
 <title>羊の作品集</title>
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="羊の作品集">
+<meta property="og:title" content="羊の作品集">
+<meta property="og:description" content="月月羊🐑 留下的照片和影片">
+<meta property="og:image" content="https://moon-sheep-studio.github.io/ws/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="icon" type="image/png" sizes="32x32" href="icon-32.png?v=2">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png?v=2">
 <link rel="apple-touch-icon" href="apple-touch-icon.png?v=2">
@@ -235,12 +243,25 @@ footer b{display:block;color:var(--ink);font-size:17px;margin-bottom:4px}
 .sv button{height:48px;border-radius:24px;background:var(--acc);color:#fff;font-size:16px;font-weight:600;padding:0 22px;white-space:nowrap;box-shadow:0 4px 18px rgba(0,0,0,.35)}
 .sv button[disabled]{background:#3a3a3c}
 .sv #svx{width:48px;padding:0;background:#3a3a3c;flex:none}
+/* 舊版 iOS（17.5 以前）不認得 light-dark()：給一般顏色當備用 */
+@supports not (color:light-dark(#000,#fff)){
+:root{--bg:#fff;--bg2:#f2f2f7;--ink:#000;--mute:#8a8a8e;--line:rgba(60,60,67,.18);--bar:rgba(249,249,249,.86);--bar2:rgba(249,249,249,.97)}
+.seg,.search{background:rgba(118,118,128,.12)}.seg button.on{background:#fff}.lv button.on{background:rgba(118,118,128,.2)}
+@media(prefers-color-scheme:dark){:root{--bg:#000;--bg2:#1c1c1e;--ink:#fff;--mute:#98989f;--line:rgba(84,84,88,.6);--bar:rgba(22,22,24,.86);--bar2:rgba(22,22,24,.97)}
+.seg,.search{background:rgba(118,118,128,.24)}.seg button.on{background:#636366}.lv button.on{background:rgba(255,255,255,.22)}}
+}
+.seg button[hidden]{display:none}
+.cover.vb .ct{max-width:none;margin:0;padding-left:clamp(16px,4vw,64px)}
+.iab{position:absolute;z-index:40;top:0;left:0;right:0;display:flex;align-items:center;gap:10px;padding:10px 12px 10px 16px;padding-top:max(10px,env(safe-area-inset-top));background:#111;color:#fff;font-size:14px;line-height:1.4}
+.iab[hidden]{display:none}.iab span{flex:1}.iab button{color:#fff;font-size:18px;width:36px;height:36px;flex:none}
+.strip figure{background-position:center;background-size:contain;background-repeat:no-repeat}
 </style>
 </head>
 <body>
 
 <div class="boot" id="boot"><div><div class="spin"></div>載入中…</div></div>
 <div id="page" hidden>
+<div class="iab" id="iab" hidden><span>要把照片存到相簿：點右上角「⋯」→ 選「在外部瀏覽器開啟」</span><button aria-label="關閉">✕</button></div>
 <header class="cover" id="cover">
   <div class="cvs" id="cvs"></div>
   <div class="cbar" id="cbar"></div>
@@ -258,8 +279,8 @@ footer b{display:block;color:var(--ink);font-size:17px;margin-bottom:4px}
 <section class="pad letter wrap">
   <ul class="how">
     <li><span>🎁</span><span><i>這裡是從開始到現在，</i><i>我留下的照片和影片</i></span></li>
-    <li><span>📅</span><span><i>照片照順序排成一頁，</i><i>捏一下就能切年月日</i></span></li>
-    <li><span>🎬</span><span><i>影片輸入應援曲，</i><i>或是活動名就可以找得到</i></span></li>
+    <li data-n="p"><span>📅</span><span><i>照片照順序排成一頁，</i><i>捏一下就能切年月日</i></span></li>
+    <li data-n="v"><span>🎬</span><span><i>影片輸入應援曲，</i><i>或是活動名就可以找得到</i></span></li>
     <li><span>📥</span><span><i>喜歡的按「存到照片」，</i><i>當天的也能一次存</i></span></li>
   </ul>
   <p class="sig">— 月月羊🐑</p>
@@ -406,7 +427,11 @@ function init(){
   // 成員加入梯次：1.0=2024-04-05、1.5=2024-06-22、2.0=2025-04-04
   const JOIN={'1.0':'2024-04-05','1.5':'2024-06-22','2.0':'2025-04-04'}[DATA.gen];
   const tw=new Date(Date.now()+8*3600e3).toISOString().slice(0,10);
-  const st=[[P.total,'張照片'],[V.length,'支影片']];
+  const st=[[P.total,'張照片'],[V.length,'支影片']].filter(x=>x[0]);
+  // 沒有影片（或照片）的成員：不顯示那個分頁、數字和說明
+  if(!V.length){$('tabs').querySelector('[data-t=videos]').hidden=true;document.querySelectorAll('.how [data-n=v]').forEach(e=>e.remove())}
+  if(!P.total){$('tabs').querySelector('[data-t=photos]').hidden=true;document.querySelectorAll('.how [data-n=p]').forEach(e=>e.remove());
+    $('tabs').querySelector('[data-t=videos]').classList.add('on');$('tabs').querySelector('[data-t=photos]').classList.remove('on');$('photos').hidden=true;$('videos').hidden=false}
   if(JOIN&&DATA.active!==false)st.push([Math.round((Date.parse(tw)-Date.parse(JOIN))/864e5)+1,'天']);
   $('stats').innerHTML=st.map(([n,l])=>`<div><b>${n.toLocaleString()}</b><span>${l}</span></div>`).join('');
   // 上次來之後新增
@@ -471,6 +496,7 @@ function dlDay(d){
   dlDay.busy=true;zipDay(d,ps).catch(()=>toast('打包失敗，請再按一次')).finally(()=>dlDay.busy=false);
 }
 const INAPP=/ Line\/|Instagram|FBAN|FBAV/.test(navigator.userAgent);
+if(INAPP&&touch&&!sessionStorage.getItem('iab')){$('iab').hidden=false;$('iab').querySelector('button').onclick=()=>{$('iab').hidden=true;try{sessionStorage.setItem('iab',1)}catch(e){}}}
 const IOS=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform=='MacIntel'&&navigator.maxTouchPoints>1);
 const canFiles=()=>{try{return navigator.canShare({files:[new File(['x'],'x.jpg',{type:'image/jpeg'})]})}catch(e){return false}};
 // 加到主畫面（只做 iPhone／iPad）
@@ -640,11 +666,13 @@ $('knob').addEventListener('pointerdown',e=>{e.preventDefault();$('knob').setPoi
 /* lightbox */
 function openLB(list,i){
   ctx=list;
-  $('strip').innerHTML=list.map(p=>`<figure><img src="${TH(p.id,BIG())}" loading="lazy" decoding="async" alt=""></figure>`).join('');
-  show('lb');requestAnimationFrame(()=>{$('strip').scrollLeft=i*$('strip').clientWidth;cap()});
+  // 先用牆上已載過的小圖墊底，高畫質載好再蓋上；只準備目前這張前後兩張
+  $('strip').innerHTML=list.map(p=>`<figure data-s="${TH(p.id,wf()>1.6?400:360)}"><img data-src="${TH(p.id,BIG())}" decoding="async" alt="" onload="this.parentNode.style.backgroundImage='none'"></figure>`).join('');
+  lbPre(i);show('lb');requestAnimationFrame(()=>{$('strip').scrollLeft=i*$('strip').clientWidth;cap()});
 }
 const cur=()=>Math.round($('strip').scrollLeft/$('strip').clientWidth);
-function cap(){const p=ctx[cur()];if(p)$('lbt').innerHTML=`${esc(full(p))}<small>${cur()+1} / ${ctx.length}</small>`}
+function lbPre(k){const F=$('strip').children;for(let j=Math.max(0,k-2);j<=Math.min(F.length-1,k+2);j++){const f=F[j],im=f.firstElementChild;if(im.dataset.src){f.style.backgroundImage=`url("${f.dataset.s}")`;im.src=im.dataset.src;im.removeAttribute('data-src')}}}
+function cap(){lbPre(cur());const p=ctx[cur()];if(p)$('lbt').innerHTML=`${esc(full(p))}<small>${cur()+1} / ${ctx.length}</small>`}
 $('strip').addEventListener('scroll',()=>{cancelAnimationFrame(cap.r);cap.r=requestAnimationFrame(cap)});
 addEventListener('keydown',e=>{if(!$('lb').classList.contains('open'))return;const s=$('strip');if(e.key=='ArrowRight')s.scrollBy({left:s.clientWidth,behavior:'smooth'});if(e.key=='ArrowLeft')s.scrollBy({left:-s.clientWidth,behavior:'smooth'});if(e.key=='Escape')hide('lb')});
 /* 大圖：雙指或點兩下放大、拖曳移動、往下滑關閉 */
@@ -681,19 +709,22 @@ $('vod').onclick=()=>{const v=vlist[vcur()];if(!v)return;if(vsave(v)){saveVideo(
 
 /* videos */
 const vd=d=>{const[y,m,dd]=d.split('.');return +m?(dd?`${+m}/${+dd}`:`${+m}月`):y};
+const CIR='①②③④⑤⑥⑦⑧⑨';
+// 顯示用標題：去掉檔名前的日期、「｜」後面的成員名單；(2) 顯示成 ②。搜尋仍比對完整標題
+const vt=t=>String(t).replace(/^20\d{6}[-_ ]/,'').split(/[｜|]/)[0].replace(/\s*\((\d)\)$/,(m,n)=>' '+CIR[n-1]).trim()||String(t);
 const dur=s=>s?`${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}`:'';
 const HUES=[350,165,28,205,8,140];const hue=s=>{let h=0;for(const c of s)h=(h*31+c.charCodeAt(0))%997;return HUES[h%HUES.length]};
 function reels(){
   const q=$('q').value.trim();
   const ql=q.toLowerCase();vlist=V.filter(v=>(vy=='all'||v.y==vy)&&(!q||v.t.toLowerCase().includes(ql)||(v.l||'').toLowerCase().includes(ql)));
   const yc={};vlist.forEach(v=>yc[v.y]=(yc[v.y]||0)+1);
-  $('reels').innerHTML=vlist.map((v,i)=>(i==0||vlist[i-1].y!=v.y?`<h3 class="yh">${v.y=='0000'?'日期不明':v.y}<small>${yc[v.y]} 支</small></h3>`:'')+`<button class="rt" data-i="${i}" data-d="${v.d}" data-t="${esc(v.t)}"><img src="${TH(v.p||v.id,v.p?361:360)}" loading="lazy" decoding="async" alt=""><span class="pl">${dur(v.s)}</span><span class="tt">${esc(v.t)}</span></button>`).join('')||'<p class="note">找不到這支，換個字試試</p>';
+  $('reels').innerHTML=vlist.map((v,i)=>(i==0||vlist[i-1].y!=v.y?`<h3 class="yh">${v.y=='0000'?'日期不明':v.y}<small>${yc[v.y]} 支</small></h3>`:'')+`<button class="rt" data-i="${i}" data-d="${v.d}" data-t="${esc(vt(v.t))}"><img src="${TH(v.p||v.id,v.p?361:360)}" loading="lazy" decoding="async" alt=""><span class="pl">${dur(v.s)}</span><span class="tt">${esc(vt(v.t))}</span></button>`).join('')||'<p class="note">找不到這支，換個字試試</p>';
   $('reels').querySelectorAll('.rt img').forEach(im=>im.onerror=()=>{const b=im.closest('.rt'),t=b.dataset.t;b.classList.add('ty');b.style.background=`linear-gradient(160deg,hsl(${hue(t)} 70% 62%),hsl(${(hue(t)+20)%360} 60% 36%))`;im.remove();b.insertAdjacentHTML('beforeend',`<strong>${esc(t)}</strong>`)});
   rail();
 }
 $('reels').onclick=e=>{const b=e.target.closest('.rt');if(b)openV(+b.dataset.i)};
 function openV(i){
-  $('vstrip').innerHTML=vlist.map((v,k)=>`<div class="vs" data-k="${k}"><img class="pst" src="${TH(v.p||v.id,BIG()+(v.p?1:0))}" loading="lazy" decoding="async" alt=""><button class="ply" aria-label="播放"></button><div class="info"><b>${esc(v.t)}</b><span>${esc(vd(v.d))}${v.y&&v.y!='0000'?' · '+v.y:''}${v.s?' · '+dur(v.s):''} · 原檔 ${gb(v.mb)}</span></div></div>`).join('');
+  $('vstrip').innerHTML=vlist.map((v,k)=>`<div class="vs" data-k="${k}"><img class="pst" src="${TH(v.p||v.id,BIG()+(v.p?1:0))}" loading="lazy" decoding="async" alt=""><button class="ply" aria-label="播放"></button><div class="info"><b>${esc(vt(v.t))}</b><span>${esc(vd(v.d))}${v.y&&v.y!='0000'?' · '+v.y:''}${v.s?' · '+dur(v.s):''} · 原檔 ${gb(v.mb)}</span></div></div>`).join('');
   show('vo');requestAnimationFrame(()=>{$('vstrip').scrollTop=i*$('vstrip').clientHeight});vlab(i);
 }
 const vcur=()=>Math.round($('vstrip').scrollTop/$('vstrip').clientHeight);
@@ -711,8 +742,10 @@ function tab(t){
   const y=$(t).offsetTop-$('tabs').offsetHeight;if(scrollY>y)scrollTo(0,y);
   rail();onScroll();
 }
-function show(id){$(id).classList.add('open');document.body.style.overflow='hidden'}
-function hide(id){if(id=='lb'&&window.lbReset)lbReset();$(id).classList.remove('open');if(!document.querySelector('.ov.open'))document.body.style.overflow='';if(id=='vo')stopV()}
+function show(id){$(id).classList.add('open');document.body.style.overflow='hidden';if(!(history.state&&history.state.ov==id))history.pushState({ov:id},'')}
+function hide(id,pop){if(id=='lb'&&window.lbReset)lbReset();$(id).classList.remove('open');if(!document.querySelector('.ov.open'))document.body.style.overflow='';if(id=='vo')stopV();if(!pop&&history.state&&history.state.ov==id)history.back()}
+// iPhone 從左邊緣往右滑／Android 返回鍵：先關掉大圖或影片，不離開網頁
+addEventListener('popstate',()=>document.querySelectorAll('.ov.open').forEach(o=>hide(o.id,1)));
 $('lbx').onclick=()=>hide('lb');$('vox').onclick=()=>hide('vo');
 load();
 
