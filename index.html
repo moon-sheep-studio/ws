@@ -31,6 +31,9 @@ button{font:inherit;color:inherit;cursor:pointer;background:none;border:0;paddin
 /* cover */
 .cover{position:relative;height:min(74svh,760px);overflow:hidden;background:#111}
 .cover img{width:100%;height:100%;object-fit:cover;object-position:50% 20%}
+.cvs{position:absolute;inset:0}.cvs img{position:absolute;inset:0;opacity:0;transition:opacity .9s ease}.cvs img.on{opacity:1}
+.cdots{position:absolute;z-index:2;left:0;right:0;bottom:10px;display:flex;justify-content:center;gap:0}.cdots button{width:18px;height:22px;display:grid;place-items:center}.cdots button:after{content:'';width:6px;height:6px;border-radius:50%;background:rgba(255,255,255,.45);transition:background .3s,transform .3s}.cdots button.on:after{background:#fff;transform:scale(1.25)}
+.cover{touch-action:pan-y;cursor:pointer}.ct button{cursor:pointer}
 .cover:after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.25),transparent 22%,transparent 50%,rgba(0,0,0,.72))}
 .ct{position:absolute;z-index:1;left:0;right:0;bottom:0;color:#fff;padding-bottom:26px}
 .ct p{margin:0;font-size:15px;opacity:.9}
@@ -38,6 +41,15 @@ button{font:inherit;color:inherit;cursor:pointer;background:none;border:0;paddin
 .stats{display:flex;gap:22px}
 .stats b{display:block;font-size:24px;line-height:1.1;font-weight:700}
 .stats span{font-size:13px;opacity:.8}
+
+/* 封面輪播：限動式進度條 */
+.cbar{position:absolute;z-index:2;left:0;right:0;top:0;display:flex;gap:3px;filter:drop-shadow(0 0 2px rgba(0,0,0,.45));padding:max(10px,env(safe-area-inset-top)) 10px 0}
+.cbar i{flex:1;height:2.5px;border-radius:2px;background:rgba(255,255,255,.35);overflow:hidden}
+.cbar i:after{content:'';display:block;height:100%;width:0;background:#fff}
+.cbar i.done:after{width:100%}.cbar i.on:after{animation:cbar 5s linear forwards}
+.cbar.still i.on:after{animation:none;width:100%}
+@keyframes cbar{to{width:100%}}
+.cdots{display:none!important}
 
 .letter{padding-top:26px;padding-bottom:6px}
 .letter p{margin:0 0 10px;font-size:16px;max-width:36em}
@@ -180,7 +192,7 @@ footer b{display:block;color:var(--ink);font-size:17px;margin-bottom:4px}
 .toast{position:fixed;left:50%;top:70px;transform:translateX(-50%);z-index:90;background:var(--bar);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);color:var(--ink);border:.5px solid var(--line);padding:10px 16px;border-radius:12px;font-size:14px;width:max-content;max-width:88vw;display:none;box-shadow:0 8px 30px rgba(0,0,0,.2)}
 [hidden]{display:none!important}
 @media(prefers-reduced-motion:reduce){.fade{animation:none}}
-@media(min-width:800px){.cover{height:min(88svh,900px)}.cover:before{content:'';position:absolute;inset:-60px;background:var(--cv) center 20%/cover;filter:blur(40px) brightness(.7)}.cover img{position:relative;object-fit:contain;object-position:72% 50%}.cover:after{background:linear-gradient(90deg,rgba(0,0,0,.55),transparent 55%)}.ct{bottom:8%;max-width:1100px;margin:0 auto}.ct p{font-size:20px}.stats b{font-size:34px}.stats span{font-size:15px}.stats{gap:36px}.letter p{font-size:18px}}
+@media(min-width:800px){.cover{height:min(88svh,900px)}.cover:before{content:'';position:absolute;inset:-60px;background:var(--cv) center 20%/cover;filter:blur(40px) brightness(.7)}.cvs img{object-fit:contain;object-position:72% 50%}.cover:before{transition:background-image .9s}.cover:after{background:linear-gradient(90deg,rgba(0,0,0,.55),transparent 55%)}.ct{bottom:8%;max-width:1100px;margin:0 auto}.ct p{font-size:20px}.stats b{font-size:34px}.stats span{font-size:15px}.stats{gap:36px}.letter p{font-size:18px}}
 .boot{min-height:100svh;display:grid;place-items:center;text-align:center;color:var(--mute);padding:30px}
 .boot b{display:block;color:var(--ink);font-size:20px;margin-bottom:6px}
 .spin{width:28px;height:28px;border:3px solid var(--bg2);border-top-color:var(--acc);border-radius:50%;animation:sp .8s linear infinite;margin:0 auto 14px}
@@ -213,7 +225,9 @@ footer b{display:block;color:var(--ink);font-size:17px;margin-bottom:4px}
 <div class="boot" id="boot"><div><div class="spin"></div>載入中…</div></div>
 <div id="page" hidden>
 <header class="cover" id="cover">
-  <img id="cvimg" alt="" referrerpolicy="no-referrer">
+  <div class="cvs" id="cvs"></div>
+  <div class="cbar" id="cbar"></div>
+  <div class="cdots" id="cdots" hidden></div>
   <div class="ct pad">
     <p id="team">Wing Stars</p>
     <h1 id="who"></h1>
@@ -234,7 +248,7 @@ footer b{display:block;color:var(--ink);font-size:17px;margin-bottom:4px}
   <button class="a2btn" id="a2hs" hidden>📌 加到主畫面</button>
 </section>
 
-<section class="pad wrap" id="bestsec">
+<section class="pad wrap" id="bestsec" hidden>
   <h2>精選</h2>
   <div class="carw"><div class="car" id="car"></div><button class="cnav l" id="carl" aria-label="上一張">‹</button><button class="cnav r" id="carr" aria-label="下一張">›</button></div>
 </section>
@@ -276,7 +290,7 @@ const TH=(id,w)=>`https://lh3.googleusercontent.com/d/${encodeURIComponent(id)}=
 const DL=id=>`https://drive.usercontent.google.com/download?id=${encodeURIComponent(id)}&export=download&confirm=t`;
 const PV=id=>`https://drive.google.com/file/d/${encodeURIComponent(id)}/preview`;
 const BIG=()=>Math.min(2400,Math.round(Math.max(innerWidth,innerHeight)*Math.min(2,devicePixelRatio||1)/100)*100);
-let BEST=[],YEARS=[],DATA=null;
+let BEST=[],YEARS=[],DATA=null,SL=[];
 const WK='日一二三四五六';
 const COLS={3:9,4:5,5:3,6:1};
 let P=[],A=[],V=[],z=5,vy='all',ctx=[],vlist=[];
@@ -313,9 +327,41 @@ function start(D){
   const cover=byId[D.cover]||BEST[0]||P[0];
   document.title=`${D.name} 羊の作品集`;
   $('who').textContent=D.name;
-  if(cover){$('cvimg').src=TH(cover.id,1600);$('cover').style.setProperty('--cv',`url("${TH(cover.id,400)}")`);$('cvimg').alt=D.name}
+  SL=cover?[cover,...BEST.filter(p=>p!==cover)]:[];coverShow();
   $('boot').hidden=true;$('page').hidden=false;
   init();
+}
+
+// 封面＝精選輪播：第一張是設定的封面，之後是其他精選；只預載目前和下一張
+const CV={cur:-1,t:0,vis:true,im:[],db:[],b:0,moved:0};
+function cvLoad(i){const n=SL.length,e=CV.im[(i+n)%n];if(e&&!e.src)e.src=TH(SL[(i+n)%n].id,1600)}
+function cvArm(){clearTimeout(CV.t);$('cbar').classList.toggle('still',matchMedia('(prefers-reduced-motion: reduce)').matches);if(SL.length>1&&!matchMedia('(prefers-reduced-motion: reduce)').matches&&CV.vis&&!document.hidden)CV.t=setTimeout(()=>document.querySelector('.ov.open')?cvArm():cvGo(CV.cur+1),5000)}
+function cvGo(i){const n=SL.length;if(!n)return;i=(i+n)%n;cvLoad(i);cvLoad(i+1);
+  if(i!==CV.cur){CV.cur=i;CV.im.forEach((e,k)=>e.classList.toggle('on',k===i));CV.db.forEach((e,k)=>e.classList.toggle('on',k===i));
+    $('cover').style.setProperty('--cv',`url("${TH(SL[i].id,400)}")`);
+    [...$('cbar').children].forEach((e,k)=>{e.className=k<i?'done':k===i?'':'';if(k===i){void e.offsetWidth;e.className='on'}})}
+  cvArm()}
+function coverShow(){
+  const W=$('cvs'),dots=$('cdots'),n=SL.length;
+  W.innerHTML=SL.map((p,i)=>`<img alt="${i?'':esc(DATA.name)}" referrerpolicy="no-referrer">`).join('');
+  dots.hidden=n<2;dots.innerHTML=n<2?'':SL.map((p,i)=>`<button data-i="${i}" aria-label="第 ${i+1} 張"></button>`).join('');
+  $('cbar').innerHTML=n<2?'':SL.map(()=>'<i></i>').join('');
+  CV.im=[...W.children];CV.db=[...dots.children];CV.cur=-1;cvGo(0);
+  if(CV.b)return;CV.b=1;
+  const C=$('cover');
+  new IntersectionObserver(es=>{CV.vis=es[0].isIntersecting;CV.vis?cvArm():clearTimeout(CV.t)},{threshold:.3}).observe(C);
+  document.addEventListener('visibilitychange',cvArm);
+  dots.onclick=e=>{const b=e.target.closest('button');if(b){e.stopPropagation();cvGo(+b.dataset.i)}};
+  let sx=null,sy=0;
+  C.addEventListener('pointerdown',e=>{sx=e.clientX;sy=e.clientY;CV.moved=0},{passive:true});
+  C.addEventListener('pointermove',e=>{if(sx!=null&&Math.hypot(e.clientX-sx,e.clientY-sy)>10)CV.moved=1},{passive:true});
+  C.addEventListener('pointerup',e=>{if(sx==null)return;const dx=e.clientX-sx,dy=e.clientY-sy;sx=null;
+    if(Math.abs(dx)>40&&Math.abs(dx)>Math.abs(dy)*1.2)cvGo(CV.cur+(dx<0?1:-1))});
+  C.addEventListener('pointercancel',()=>{sx=null});
+  C.addEventListener('click',e=>{
+    if(e.target.closest('button')||CV.moved||!SL.length)return;const x=(e.clientX-C.getBoundingClientRect().left)/C.clientWidth;
+    if(SL.length>1&&x<.3)cvGo(CV.cur-1);else if(SL.length>1&&x>.7)cvGo(CV.cur+1);else openLB(SL,CV.cur)});
+  addEventListener('keydown',e=>{if(document.querySelector('.ov.open')||scrollY>C.offsetHeight)return;if(e.key=='ArrowRight')cvGo(CV.cur+1);if(e.key=='ArrowLeft')cvGo(CV.cur-1)});
 }
 
 function init(){
@@ -332,7 +378,6 @@ function init(){
   $('newp').innerHTML=np||nv?`<button class="newp" id="newb">✨ 上次之後新增 ${[np?np+' 張照片':'',nv?nv+' 支影片':''].filter(Boolean).join('、')}</button>`:'';
   if($('newb'))$('newb').onclick=()=>{tab(np?'photos':'videos');if(np){z=5;lib()}scrollTo(0,$(np?'photos':'videos').offsetTop-$('tabs').offsetHeight)};
   if(mx)setTimeout(()=>{try{localStorage.setItem(sk,mx)}catch(e){}},4000);
-  $('bestsec').hidden=!BEST.length;
   const best=BEST;
   $('car').innerHTML=best.map((p,i)=>`<button data-i="${i}"><img src="${TH(p.id,640)}" loading="lazy" alt=""><small>${esc(full(p))}</small></button>`).join('');
   {const C=$('car'),step=()=>Math.max(200,C.clientWidth*.8),upd=()=>{$('carl').disabled=C.scrollLeft<4;$('carr').disabled=C.scrollLeft+C.clientWidth>C.scrollWidth-4};
