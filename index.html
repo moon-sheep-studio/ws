@@ -560,7 +560,7 @@ function reels(){
   const q=$('q').value.trim();
   const ql=q.toLowerCase();vlist=V.filter(v=>(vy=='all'||v.y==vy)&&(!q||v.t.toLowerCase().includes(ql)||(v.l||'').toLowerCase().includes(ql)));
   const yc={};vlist.forEach(v=>yc[v.y]=(yc[v.y]||0)+1);
-  $('reels').innerHTML=vlist.map((v,i)=>(i==0||vlist[i-1].y!=v.y?`<h3 class="yh">${v.y=='0000'?'日期不明':v.y}<small>${yc[v.y]} 支</small></h3>`:'')+`<button class="rt" data-i="${i}" data-d="${v.d}" data-t="${esc(v.t)}"><img src="${TH(v.p||v.id,v.p?361:360)}" loading="lazy" alt=""><span class="dd">${vd(v.d)}</span><span class="pl">${dur(v.s)}</span><span class="tt">${esc(v.t)}</span></button>`).join('')||'<p class="note">找不到這支，換個字試試</p>';
+  $('reels').innerHTML=vlist.map((v,i)=>(i==0||vlist[i-1].y!=v.y?`<h3 class="yh">${v.y=='0000'?'日期不明':v.y}<small>${yc[v.y]} 支</small></h3>`:'')+`<button class="rt" data-i="${i}" data-d="${v.d}" data-t="${esc(v.t)}"><img src="${TH(v.p||v.id,v.p?361:360)}" loading="lazy" alt=""><span class="pl">${dur(v.s)}</span><span class="tt">${esc(v.t)}</span></button>`).join('')||'<p class="note">找不到這支，換個字試試</p>';
   $('reels').querySelectorAll('.rt img').forEach(im=>im.onerror=()=>{const b=im.closest('.rt'),t=b.dataset.t;b.classList.add('ty');b.style.background=`linear-gradient(160deg,hsl(${hue(t)} 70% 62%),hsl(${(hue(t)+20)%360} 60% 36%))`;im.remove();b.insertAdjacentHTML('beforeend',`<strong>${esc(t)}</strong>`)});
   rail();
 }
