@@ -4,10 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex,nofollow">
-<title>羊の作品集</title>
+<title>羊の作品集🎞️</title>
 <meta property="og:type" content="website">
-<meta property="og:site_name" content="羊の作品集">
-<meta property="og:title" content="羊の作品集">
+<meta property="og:site_name" content="羊の作品集🎞️">
+<meta property="og:title" content="羊の作品集🎞️">
 <meta property="og:description" content="月月羊🐑 留下的照片和影片">
 <meta property="og:image" content="https://moon-sheep-studio.github.io/ws/og.png">
 <meta property="og:image:width" content="1200">
@@ -394,7 +394,7 @@ function start(D){
   BEST=(D.best||[]).map(id=>byId[id]).filter(Boolean);
   if(!BEST.length){const seen=new Set();for(const p of P){if(p.d.endsWith('00')||seen.has(p.d)||!(p.r&&p.r<.9))continue;seen.add(p.d);BEST.push(p);if(BEST.length>=12)break}}
   const cover=byId[D.cover]||BEST[0]||P[0];
-  document.title=`${D.name} 羊の作品集`;
+  document.title=`${D.name}｜羊の作品集🎞️`;
   $('who').textContent=D.name;
   SL=cover?[cover,...BEST.filter(p=>p!==cover)]:[];coverShow();
   $('boot').hidden=true;$('page').hidden=false;iabFit();
