@@ -1,2 +1,6 @@
 User-agent: *
 Disallow: /
+
+# IG／FB 抓連結預覽圖用（頁面本身都有 noindex）
+User-agent: facebookexternalhit
+Allow: /
