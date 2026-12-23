@@ -233,7 +233,17 @@ footer b{display:block;color:var(--ink);font-size:17px;margin-bottom:4px}
 .vs .ply{position:absolute;inset:0;margin:auto;width:76px;height:76px;border-radius:50%;background:rgba(0,0,0,.45);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);display:grid;place-items:center;z-index:2}
 .vs .ply:before{content:"";margin-left:6px;border-left:24px solid #fff;border-top:15px solid transparent;border-bottom:15px solid transparent}
 .vs img.pst{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
-.vs iframe{position:absolute;left:0;right:0;top:56px;bottom:150px;width:100%;height:calc(100% - 206px);border:0;z-index:2;background:#000}
+.vs .vf{position:absolute;left:0;right:0;top:56px;bottom:150px;z-index:2;overflow:hidden;background:#000}
+.vs .vf iframe{position:absolute;left:0;top:0;width:100%;height:100%;border:0;background:#000;transform-origin:0 0}
+#vo.mp .vnav{top:auto;transform:none;right:12px;bottom:max(88px,calc(env(safe-area-inset-bottom) + 74px));flex-direction:row}
+#vo.mp #vup,#vo.mp #vdn{display:none}
+#vo.mp.playing .vs .info{right:116px}
+#vo.mp .vs .info b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.vhint{position:absolute;left:50%;top:58%;z-index:5;pointer-events:none;background:rgba(0,0,0,.6);color:#fff;font-size:15px;font-weight:700;line-height:1.2;padding:8px 18px 11px;border-radius:18px;text-align:center;white-space:nowrap;opacity:0;transform:translate(-50%,0)}
+.vhint i{display:block;font-style:normal;font-size:22px;line-height:1}
+.vhint.on{animation:vhint 3s ease both}
+@keyframes vhint{0%{opacity:0;transform:translate(-50%,26px)}14%{opacity:1;transform:translate(-50%,0)}38%{transform:translate(-50%,-26px)}56%{transform:translate(-50%,0)}78%{opacity:1;transform:translate(-50%,-26px)}100%{opacity:0;transform:translate(-50%,-40px)}}
+.vnav .vct{width:auto;height:38px;border-radius:999px;padding:0 15px;font-size:14px;font-weight:700;white-space:nowrap}
 .vnav{position:absolute;right:10px;top:50%;transform:translateY(-50%);z-index:4;display:flex;flex-direction:column;gap:10px}
 .vnav button{width:44px;height:44px;border-radius:50%;background:rgba(255,255,255,.16);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);color:#fff;font-size:20px}
 .carw{position:relative}
@@ -266,7 +276,7 @@ footer b{display:block;color:var(--ink);font-size:17px;margin-bottom:4px}
 .lnav.l{left:16px}.lnav.r{right:16px}.lnav[disabled]{opacity:0;pointer-events:none}
 @media(hover:hover) and (pointer:fine){.lnav{display:grid;place-items:center}}
 .vs.pl .pst,.vs.pl .ply{visibility:hidden}
-@media(orientation:landscape) and (max-height:520px){#vo.playing .vs iframe{top:0;bottom:0;height:100%}#vo.playing .fb,#vo.playing .vnav,#vo.playing .info,#vo.playing .tl{display:none}#vo.playing .ob{background:none;pointer-events:none}#vo.playing #vox{pointer-events:auto;background:rgba(0,0,0,.45)}}
+@media(orientation:landscape) and (max-height:520px){#vo.playing .vs .vf{top:0;bottom:0}#vo.playing .fb,#vo.playing .vnav,#vo.playing .info,#vo.playing .tl{display:none}#vo.playing .ob{background:none;pointer-events:none}#vo.playing #vox{pointer-events:auto;background:rgba(0,0,0,.45)}#vo.mp.playing .vnav{display:flex;top:10px;bottom:auto;right:10px}#vo.mp.playing .vct{background:rgba(0,0,0,.45)}}
 @media(min-width:800px){.letter.wrap{max-width:none;margin:0;padding-left:clamp(16px,4vw,64px)}}
 .cbar{padding-top:calc(max(10px,env(safe-area-inset-top)) + var(--iab,0px))}
 footer span{display:block;margin-top:2px}
@@ -331,7 +341,7 @@ footer span{display:block;margin-top:2px}
 <div class="lv" id="lv"><button data-zz="-1" aria-label="縮小">－</button><button data-l="0">年</button><button data-l="1">月</button><button data-l="2">日</button><button data-l="5">所有照片</button><button data-zz="1" aria-label="放大">＋</button></div>
 
 <div class="ov" id="lb"><div class="ob"><button class="ib" id="lbx" aria-label="關閉">‹</button><div class="tl" id="lbt"></div><span class="ib"></span></div><div class="strip" id="strip"></div><button class="lnav l" id="lbp" aria-label="上一張">‹</button><button class="lnav r" id="lbn" aria-label="下一張">›</button><div class="fb"><button class="dl" id="lbd">下載原檔</button></div></div>
-<div class="ov" id="vo"><div class="ob"><button class="ib" id="vox" aria-label="關閉">‹</button><div class="tl">影片</div><span class="ib"></span></div><div class="vstrip" id="vstrip"></div><div class="vnav"><button id="vup" aria-label="上一支">↑</button><button id="vdn" aria-label="下一支">↓</button></div><div class="fb"><button class="dl" id="vod">下載原檔</button></div></div>
+<div class="ov" id="vo"><div class="ob"><button class="ib" id="vox" aria-label="關閉">‹</button><div class="tl">影片</div><span class="ib"></span></div><div class="vstrip" id="vstrip"></div><div class="vhint" id="vhint"><i>︿</i>往上滑看下一支</div><div class="vnav"><button class="vct" id="vctl" hidden>操作面板</button><button id="vup" aria-label="上一支">↑</button><button id="vdn" aria-label="下一支">↓</button></div><div class="fb"><button class="dl" id="vod">下載原檔</button></div></div>
 <div class="sv" id="sv"><button id="svb"></button><button id="svx" aria-label="取消">✕</button></div>
 <div class="toast" id="toast"></div>
 
@@ -784,15 +794,37 @@ $('reels').onclick=e=>{const b=e.target.closest('.rt');if(b)openV(+b.dataset.i)}
 function openV(i){
   $('vstrip').innerHTML=vlist.map((v,k)=>`<div class="vs" data-k="${k}"><img class="pst" src="${TH(v.p||v.id,BIG()+(v.p?1:0))}" loading="lazy" decoding="async" alt=""><button class="ply" aria-label="播放"></button><div class="info"><b>${esc(vt(v.t))}</b><span>${esc(vd(v.d))}${v.y&&v.y!='0000'?' · '+v.y:''}${v.s?' · '+dur(v.s):''} · 原檔 ${gb(v.mb)}</span></div></div>`).join('');
   show('vo');requestAnimationFrame(()=>{$('vstrip').scrollTop=i*$('vstrip').clientHeight});vlab(i);
+  // 手機沒有 ↑↓：前三次點開影片時提示可以上下滑
+  const vh=$('vhint');vh.classList.remove('on');vh.onanimationend=()=>vh.classList.remove('on');
+  if(MP&&vlist.length>1){try{const n=+localStorage.getItem('ws_vhint')||0;if(n<3){localStorage.setItem('ws_vhint',n+1);void vh.offsetWidth;vh.classList.add('on')}}catch(e){}}
 }
 const vcur=()=>Math.round($('vstrip').scrollTop/$('vstrip').clientHeight);
 const vlab=k=>{const v=vlist[k];if(v)$('vod').textContent=vsave(v)?'存到照片':'下載原檔'};
 // keep＝要留著繼續播的那一支；播放器載好後把後面的封面圖和播放鍵藏起來
-function stopV(keep){$('vstrip').querySelectorAll('iframe').forEach(f=>{const s=f.closest('.vs');if(keep!=null&&+s.dataset.k==keep)return;s.classList.remove('pl');f.remove()});
-  if(!$('vstrip').querySelector('iframe'))$('vo').classList.remove('playing')}
+function stopV(keep){$('vstrip').querySelectorAll('.vf').forEach(f=>{const s=f.closest('.vs');if(keep!=null&&+s.dataset.k==keep)return;s.classList.remove('pl');f.remove()});
+  if(!$('vstrip').querySelector('.vf')){$('vo').classList.remove('playing','ctl');vctl()}}
+// 手機版 Drive 播放器：框寬不到 560 時控制面板疊成三層、固定佔框底約 255 點高，播放時不會自己收。
+// 平常（乾淨）：框上下各加長 VC，面板落在影片畫面外，再用外層裁掉。點畫面是暫停／繼續。
+// 按「操作面板」：把播放器做成 VW 寬再整個縮回框裡，面板排成底部一條（暫停、進度、音量、全螢幕）。
+// 影片比可用高度矮很多（橫式影片）時直接用底部一條的排法，面板在影片下方，不用按。
+// （VC 用 320：264 時進度條還會露出一條細線；VH：手機橫拿時框高不到 520，面板也會疊成三層；乾淨模式框窄於 360 時畫面會被放大裁切）
+const MP=touch&&/iPhone|iPod|Android.+Mobile/.test(navigator.userAgent),VC=320,VW=560,VH=520,RM=264;
+if(MP)$('vo').classList.add('mp');
+function vfit(){const f=$('vstrip').querySelector('.vf');if(!f)return vctl();const fr=f.firstElementChild;f.style.cssText='';fr.style.cssText='';
+  let room=false;
+  if(MP){
+    const v=vlist[+f.closest('.vs').dataset.k]||{},W=f.offsetWidth,H=f.offsetHeight,T=f.offsetTop,ar=v.w>0&&v.h>0?v.w/v.h:9/16,pw=Math.round(Math.min(W,H*ar)),ph=Math.round(pw/ar);
+    room=H-ph>=RM;
+    if(room||$('vo').classList.contains('ctl')){const k=Math.min(1,W/VW,H/VH);fr.style.cssText=`width:${W/k}px;height:${H/k}px;transform:${k<1?`scale(${k})`:'none'}`}
+    else{f.style.cssText=`left:${Math.round((W-pw)/2)}px;right:auto;width:${pw}px;top:${T+Math.round((H-ph)/2)}px;bottom:auto;height:${ph}px`;
+      const q=Math.min(1,pw/360);fr.style.cssText=`top:${-VC*q}px;width:${pw/q}px;height:${ph/q+2*VC}px;transform:${q<1?`scale(${q})`:'none'}`}}
+  vctl(room)}
+function vctl(room){const b=$('vctl');b.hidden=!MP||!!room||!$('vstrip').querySelector('.vf');b.textContent=$('vo').classList.contains('ctl')?'收起面板':'操作面板'}
+$('vctl').onclick=()=>{$('vo').classList.toggle('ctl');vfit()};
+addEventListener('resize',()=>requestAnimationFrame(vfit));
 $('vstrip').onclick=e=>{const b=e.target.closest('.ply');if(!b)return;stopV();const s=b.closest('.vs'),v=vlist[+s.dataset.k];
-  s.insertAdjacentHTML('beforeend',`<iframe src="${PV(v.id)}" allow="autoplay; fullscreen" allowfullscreen referrerpolicy="no-referrer"></iframe>`);
-  $('vo').classList.add('playing');s.lastElementChild.addEventListener('load',()=>s.classList.add('pl'),{once:true})};
+  s.insertAdjacentHTML('beforeend',`<div class="vf"><iframe src="${PV(v.id)}" allow="autoplay; fullscreen" allowfullscreen referrerpolicy="no-referrer"></iframe></div>`);
+  $('vo').classList.add('playing');s.lastElementChild.firstElementChild.addEventListener('load',()=>s.classList.add('pl'),{once:true});vfit()};
 $('vstrip').addEventListener('scroll',()=>{clearTimeout(stopV.t);stopV.t=setTimeout(()=>{const k=vcur();vlab(k);stopV(k)},150)});
 $('vup').onclick=()=>{const s=$('vstrip');s.scrollTo({top:(vcur()-1)*s.clientHeight,behavior:'smooth'})};
 $('vdn').onclick=()=>{const s=$('vstrip');s.scrollTo({top:(vcur()+1)*s.clientHeight,behavior:'smooth'})};
