@@ -301,7 +301,7 @@ footer span{display:block;margin-top:2px}
 .how li:last-child{border-bottom:1px solid var(--line)}
 .how span:first-child{flex:0 0 1.5em}
 .letter .sig{font:400 21px/1.2 var(--hand);color:var(--ink);opacity:.82;margin:0 0 14px;max-width:none}
-@media(min-width:800px){.cover.vb .ct h1{font-size:104px}.ct #team{font-size:28px}.stats b{font-size:42px}.stats span{font-size:12px}.stats>div{padding:0 30px}.how{max-width:none;display:grid;grid-template-columns:minmax(0,21em) minmax(0,31em);column-gap:clamp(40px,7vw,110px);align-items:start}.how li{font-size:17px;grid-column:2}.how li:first-child{grid-column:1;grid-row:1/span 4;font-size:34px;padding-top:10px}.letter .sig{font-size:24px}}
+@media(min-width:800px){.cover.vb .ct h1{font-size:104px}.ct #team{font-size:28px}.stats b{font-size:42px}.stats span{font-size:12px}.stats>div{padding:0 30px}.letter{display:grid;grid-template-columns:minmax(0,21em) minmax(0,31em);column-gap:clamp(40px,7vw,110px);align-items:start;align-content:start}.letter>.how{display:contents}.letter>#newp{grid-column:2;grid-row:1}.letter>#newp .newp{margin:0 0 18px}.how li{font-size:17px;grid-column:2}.how li:first-child{grid-column:1;grid-row:1/span 3;font-size:34px;padding-top:10px}.letter .sig{font-size:24px;grid-column:1;grid-row:4/span 2;align-self:start;margin-top:6px}.letter .a2btn{grid-column:1}}
 </style>
 </head>
 <body>
@@ -433,6 +433,9 @@ function cvGo(i){const n=SL.length;if(!n)return;i=(i+n)%n;cvLoad(i);cvLoad(i+1);
     [...$('cbar').children].forEach((e,k)=>{e.className=k<i?'done':k===i?'':'';if(k===i){void e.offsetWidth;e.className='on'}})}
   cvArm()}
 const DESK=matchMedia('(min-width:800px)');
+// 電腦版：「上次之後新增」移到說明右欄上方；手機版留在封面
+function newpPlace(){const n=$('newp');if(DESK.matches)document.querySelector('.letter').prepend(n);else document.querySelector('.ct').append(n)}
+DESK.addEventListener('change',newpPlace);newpPlace();
 function cvDots(){const R=$('cvr');if(!CV.desk||!R.children[0])return;const w=R.children[0].offsetWidth+12,end=R.scrollLeft+R.clientWidth>R.scrollWidth-4,i=end?SL.length-1:Math.min(SL.length-1,Math.round(R.scrollLeft/w));
   CV.db.forEach((e,k)=>e.classList.toggle('on',k===i));$('cvl').disabled=R.scrollLeft<4;$('cvn').disabled=end}
 function coverShow(){
