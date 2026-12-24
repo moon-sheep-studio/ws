@@ -308,8 +308,9 @@ p.sig{grid-column:2;grid-row:3;justify-self:end;padding:4px 0 10px}
 /* 按鈕與提示：細框、不填色，跟細線同一套 */
 .a2btn:not([hidden]){margin:0 0 6px;padding:9px 18px;min-height:44px;background:transparent;border:1px solid color-mix(in srgb,currentColor 34%,transparent);font:500 14px/1 var(--disp);letter-spacing:.1em}
 .newp{background:rgba(255,255,255,.12);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border:1px solid rgba(255,255,255,.55);padding:8px 16px;font:500 13.5px/1.2 var(--disp);letter-spacing:.08em}
-.rcol .newp{background:transparent;-webkit-backdrop-filter:none;backdrop-filter:none;color:var(--ink);border-color:color-mix(in srgb,currentColor 34%,transparent)}
-@media(min-width:800px){.cover.vb .ct h1{font-size:104px}.ct #team{font-size:28px}.stats b{font-size:42px}.stats span{font-size:12px}.stats>div{padding:0 30px}.cover.vb .ct{display:grid;grid-template-columns:max-content minmax(0,31em);column-gap:clamp(40px,7vw,110px);align-items:start;padding-bottom:26px}.cover.vb .ct>*{grid-column:1}.cover.vb .ct>.rcol{grid-column:2;grid-row:1/span 5}.ct p.lead{font-size:34px;margin:40px 0 16px}.ct p.sig{grid-row:auto;justify-self:start;font-size:19px;padding:0}.rcol .newp{margin:0 0 22px;font-size:15px}.how{max-width:none;margin:0}.how li{font-size:16.5px}.letter.mv{padding-top:0;padding-bottom:0}.letter.mv .a2btn:not([hidden]){margin:14px 0 4px}}
+.cover.vb .newp{background:transparent;-webkit-backdrop-filter:none;backdrop-filter:none;color:var(--ink);border-color:color-mix(in srgb,currentColor 34%,transparent)}
+@media(min-width:800px){.cover.vb .ct h1{font-size:104px}.ct #team{font-size:28px}.stats b{font-size:42px}.stats span{font-size:12px}.stats>div{padding:0 30px}.cover.vb .ct{display:grid;grid-template-columns:max-content minmax(0,1fr);column-gap:clamp(36px,5vw,110px);align-items:start;padding-bottom:26px}.cover.vb .ct>#team{grid-column:1;grid-row:1}.cover.vb .ct>h1{grid-column:1;grid-row:2}.cover.vb .ct>.stats{grid-column:1;grid-row:3}.cover.vb .ct>#newp{grid-column:2;grid-row:1;align-self:center}.cover.vb .newp{margin:0;padding:5px 14px;font-size:14px}.ct p.lead{grid-column:2;grid-row:2;align-self:center;font-size:34px;line-height:1.5;margin:6px 0 0}.ct p.sig{grid-column:2;grid-row:3;justify-self:start;align-self:start;font-size:19px;padding:12px 0 0}.cover.vb .ct>.rcol{grid-column:1/-1;grid-row:4;max-width:34em;margin-top:30px}.how{max-width:none;margin:0}.how li{font-size:16.5px;padding:11px 0}.letter.mv{padding-top:0;padding-bottom:0}.letter.mv .a2btn:not([hidden]){margin:14px 0 4px}}
+@media(min-width:1180px){.cover.vb .ct{grid-template-columns:max-content max-content minmax(0,27em)}.cover.vb .ct>#newp{grid-column:3}.cover.vb .ct>.rcol{grid-column:3;grid-row:2/span 2;max-width:none;margin-top:12px}}
 </style>
 </head>
 <body>
@@ -443,11 +444,11 @@ function cvGo(i){const n=SL.length;if(!n)return;i=(i+n)%n;cvLoad(i);cvLoad(i+1);
     [...$('cbar').children].forEach((e,k)=>{e.className=k<i?'done':k===i?'':'';if(k===i){void e.offsetWidth;e.className='on'}})}
   cvArm()}
 const DESK=matchMedia('(min-width:800px)');
-// 電腦版：引言、簽名、右欄（新增提示＋說明清單）搬到名字旁邊排兩欄；手機版搬回封面下面
+// 電腦版：引言、簽名、說明清單搬到名字旁邊排成三欄（名字｜引言＋簽名｜清單）；手機版搬回封面下面
 const NEWP=$('newp'),CT=NEWP.parentNode,LET=document.querySelector('.letter'),LEAD=LET.querySelector('.lead'),SIG=LET.querySelector('.sig'),RCOL=$('rcol');
 function placeNew(){const d=DESK.matches;if(d===LET.classList.contains('mv'))return;LET.classList.toggle('mv',d);
-  if(d){CT.appendChild(LEAD);CT.appendChild(SIG);CT.appendChild(RCOL);RCOL.insertBefore(NEWP,RCOL.firstChild)}
-  else{const b=$('a2hs');LET.insertBefore(LEAD,b);LET.insertBefore(RCOL,b);LET.insertBefore(SIG,b);CT.appendChild(NEWP)}}
+  if(d){CT.appendChild(LEAD);CT.appendChild(SIG);CT.appendChild(RCOL)}
+  else{const b=$('a2hs');LET.insertBefore(LEAD,b);LET.insertBefore(RCOL,b);LET.insertBefore(SIG,b)}}
 placeNew();DESK.addEventListener('change',placeNew);
 function cvDots(){const R=$('cvr');if(!CV.desk||!R.children[0])return;const w=R.children[0].offsetWidth+12,end=R.scrollLeft+R.clientWidth>R.scrollWidth-4,i=end?SL.length-1:Math.min(SL.length-1,Math.round(R.scrollLeft/w));
   CV.db.forEach((e,k)=>e.classList.toggle('on',k===i));$('cvl').disabled=R.scrollLeft<4;$('cvn').disabled=end}
