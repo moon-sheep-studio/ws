@@ -462,7 +462,8 @@ function init(){
   if(!V.length){$('tabs').querySelector('[data-t=videos]').hidden=true;document.querySelectorAll('.how [data-n=v]').forEach(e=>e.remove())}
   if(!P.total){$('tabs').querySelector('[data-t=photos]').hidden=true;document.querySelectorAll('.how [data-n=p]').forEach(e=>e.remove());
     $('tabs').querySelector('[data-t=videos]').classList.add('on');$('tabs').querySelector('[data-t=photos]').classList.remove('on');$('photos').hidden=true;$('videos').hidden=false}
-  if(JOIN&&DATA.active!==false)st.push([Math.round((Date.parse(tw)-Date.parse(JOIN))/864e5)+1,'天']);
+  const END=DATA.left?(DATA.left<tw?DATA.left:tw):(DATA.active!==false?tw:'');
+  if(JOIN&&END)st.push([Math.round((Date.parse(END)-Date.parse(JOIN))/864e5)+1,'天']);
   $('stats').innerHTML=st.map(([n,l])=>`<div><b>${n.toLocaleString()}</b><span>${l}</span></div>`).join('');
   // 上次來之後新增
   const sk='ws_seen_'+KEY,seen=+localStorage.getItem(sk)||0,mx=Math.max(0,...P.map(p=>p.c||0),...V.map(v=>v.c||0));
