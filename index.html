@@ -20,7 +20,7 @@
 <meta name="referrer" content="no-referrer">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&family=Noto+Serif+TC:wght@700;900&family=Playfair+Display:wght@500;600&family=Cormorant+Garamond:ital,wght@1,500&family=LXGW+WenKai+TC:wght@400&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light dark;
 --bg:light-dark(#fff,#000);--bg2:light-dark(#f2f2f7,#1c1c1e);--ink:light-dark(#000,#fff);--mute:light-dark(#8a8a8e,#98989f);
@@ -80,7 +80,7 @@ button{font:inherit;color:inherit;cursor:pointer;background:none;border:0;paddin
 .letter .sig{color:var(--mute)}
 
 h2{font-size:24px;font-weight:700;margin:26px 0 12px;line-height:1.2}
-.how{list-style:none;margin:0 0 16px;padding:0;display:grid;gap:10px}.how li{display:flex;gap:8px}.how i{font-style:normal;display:inline-block}.how span:first-child{flex:0 0 1.4em}.how span:empty{display:none}
+.how{list-style:none;margin:0 0 16px;padding:0;display:grid;gap:10px}.how li{display:flex;gap:8px}.how i{font-style:normal;display:inline-block}.how span:first-child{flex:0 0 1.4em}
 .a2btn:not([hidden]){display:inline-flex;align-items:center;gap:6px;margin:4px 0 6px;padding:11px 20px;min-height:44px;border-radius:999px;background:var(--bg2);border:1px solid var(--line);font-size:15px;font-weight:700}
 .sh{position:fixed;inset:0;z-index:70;visibility:hidden;transition:visibility 0s .3s}
 .sh.open{visibility:visible;transition:none}
@@ -280,6 +280,28 @@ footer b{display:block;color:var(--ink);font-size:17px;margin-bottom:4px}
 @media(min-width:800px){.letter.wrap{max-width:none;margin:0;padding-left:clamp(16px,4vw,64px)}}
 .cbar{padding-top:calc(max(10px,env(safe-area-inset-top)) + var(--iab,0px))}
 footer span{display:block;margin-top:2px}
+
+/* 改版 A：雜誌刊頭。明體大名、義式襯線數字、細線分隔 */
+:root{--disp:"Noto Serif TC","Songti TC","PMingLiU",serif;--num:"Playfair Display","Noto Serif TC",serif;--lat:"Cormorant Garamond","Noto Serif TC",serif;--hand:"LXGW WenKai TC","Kaiti TC","DFKai-SB",cursive}
+.ct #team{font:italic 500 23px/1 var(--lat);letter-spacing:.05em;opacity:.96;display:flex;align-items:center;gap:12px}
+.ct #team:before{content:'';width:36px;height:1px;background:currentColor;opacity:.75}
+.ct h1,.cover.vb .ct h1{font-family:var(--disp);font-weight:900;letter-spacing:.08em;margin:12px 0 20px}
+.ct h1{font-size:clamp(56px,18vw,104px)}
+.stats{gap:0}
+.stats>div{padding:0 20px;border-left:1px solid color-mix(in srgb,currentColor 32%,transparent)}
+.stats>div:first-child{padding-left:0;border-left:0}
+.stats b{font:600 30px/1 var(--num);font-variant-numeric:lining-nums tabular-nums;letter-spacing:.01em}
+.stats span{display:block;margin-top:7px;font-size:11px;letter-spacing:.24em;opacity:.78}
+.letter{padding-top:34px;padding-bottom:10px}
+.how{gap:0;margin:0 0 20px;max-width:34em}
+.how li{gap:14px;align-items:baseline;padding:13px 0;border-top:1px solid var(--line);font-size:15.5px;line-height:1.6}
+.how li:first-child{display:block;border-top:0;padding:0 0 24px;font:700 24px/1.6 var(--disp);letter-spacing:.06em}
+.how li:first-child span:first-child{display:block}
+.how li:first-child i{display:block}
+.how li:last-child{border-bottom:1px solid var(--line)}
+.how span:first-child{flex:0 0 1.5em}
+.letter .sig{font:400 21px/1.2 var(--hand);color:var(--ink);opacity:.82;margin:0 0 14px;max-width:none}
+@media(min-width:800px){.cover.vb .ct h1{font-size:104px}.ct #team{font-size:28px}.stats b{font-size:42px}.stats span{font-size:12px}.stats>div{padding:0 30px}.how{max-width:none;display:grid;grid-template-columns:minmax(0,21em) minmax(0,31em);column-gap:clamp(40px,7vw,110px);align-items:start}.how li{font-size:17px;grid-column:2}.how li:first-child{grid-column:1;grid-row:1/span 4;font-size:34px;padding-top:10px}.letter .sig{font-size:24px}}
 </style>
 </head>
 <body>
@@ -303,7 +325,7 @@ footer span{display:block;margin-top:2px}
 
 <section class="pad letter wrap">
   <ul class="how">
-    <li><span></span><span><i>從開始到現在</i><br><i>留下的照片和影片</i></span></li>
+    <li><span><i>從開始到現在</i><i>留下的照片和影片</i></span></li>
     <li data-n="p"><span>📅</span><span><i>照片按順序排成一頁，</i><i>捏一下就能切年月日</i></span></li>
     <li data-n="v"><span>🎬</span><span><i>影片輸入應援曲，</i><i>或是活動名就可以找得到</i></span></li>
     <li><span>📥</span><span><i>喜歡的按「存到照片」，</i><i>當天的也能一次存</i></span></li>
