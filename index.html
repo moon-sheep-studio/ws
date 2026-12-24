@@ -295,13 +295,12 @@ footer span{display:block;margin-top:2px}
 .letter{padding-top:34px;padding-bottom:10px}
 .how{gap:0;margin:0 0 20px;max-width:34em}
 .how li{gap:14px;align-items:baseline;padding:13px 0;border-top:1px solid var(--line);font-size:15.5px;line-height:1.6}
-.how li:first-child{display:block;border-top:0;padding:0 0 24px;font:700 24px/1.6 var(--disp);letter-spacing:.06em}
-.how li:first-child span:first-child{display:block}
-.how li:first-child i{display:block}
+.letter .lead{margin:0 0 24px;max-width:none;font:700 24px/1.6 var(--disp);letter-spacing:.06em}
+.lead i{display:block;font-style:normal}
 .how li:last-child{border-bottom:1px solid var(--line)}
 .how span:first-child{flex:0 0 1.5em}
 .letter .sig{font:400 21px/1.2 var(--hand);color:var(--ink);opacity:.82;margin:0 0 14px;max-width:none}
-@media(min-width:800px){.cover.vb .ct h1{font-size:104px}.ct #team{font-size:28px}.stats b{font-size:42px}.stats span{font-size:12px}.stats>div{padding:0 30px}.letter{display:grid;grid-template-columns:minmax(0,21em) minmax(0,31em);column-gap:clamp(40px,7vw,110px);align-items:start;align-content:start}.letter>.how{display:contents}.letter>#newp{grid-column:2;grid-row:1}.letter>#newp .newp{margin:0 0 18px}.how li{font-size:17px;grid-column:2}.how li:first-child{grid-column:1;grid-row:1/span 3;font-size:34px;padding-top:10px}.letter .sig{font-size:24px;grid-column:1;grid-row:4/span 2;align-self:start;margin-top:6px}.letter .a2btn{grid-column:1}}
+@media(min-width:800px){.cover.vb .ct h1{font-size:104px}.ct #team{font-size:28px}.stats b{font-size:42px}.stats span{font-size:12px}.stats>div{padding:0 30px}.letter.wrap{display:grid;grid-template-columns:minmax(0,21em) minmax(0,31em);column-gap:clamp(40px,7vw,110px);align-items:start}.letter .lead{grid-column:1;grid-row:1;font-size:34px;margin:0 0 18px}.letter .sig{grid-column:1;grid-row:2;font-size:24px;margin:0}.letter .a2btn{grid-column:1;grid-row:3;justify-self:start}.rcol{grid-column:2;grid-row:1/span 3;padding-top:8px}.rcol .newp{margin:0 0 22px}.how{max-width:none;margin:0}.how li{font-size:17px}}
 </style>
 </head>
 <body>
@@ -324,13 +323,15 @@ footer span{display:block;margin-top:2px}
 </header>
 
 <section class="pad letter wrap">
+  <p class="lead"><i>從開始到現在</i><i>留下的照片和影片</i></p>
+  <div class="rcol" id="rcol">
   <ul class="how">
-    <li><span><i>從開始到現在</i><i>留下的照片和影片</i></span></li>
     <li data-n="p"><span>📅</span><span><i>照片按順序排成一頁，</i><i>捏一下就能切年月日</i></span></li>
     <li data-n="v"><span>🎬</span><span><i>影片輸入應援曲，</i><i>或是活動名就可以找得到</i></span></li>
     <li><span>📥</span><span><i>喜歡的按「存到照片」，</i><i>當天的也能一次存</i></span></li>
     <li><span>🙈</span><span><i>如果有放錯</i><i>趕快跟我縮哦哦~~~</i></span></li>
   </ul>
+  </div>
   <p class="sig">— 月月羊🐑</p>
   <button class="a2btn" id="a2hs" hidden>📌 加到主畫面</button>
 </section>
@@ -433,9 +434,8 @@ function cvGo(i){const n=SL.length;if(!n)return;i=(i+n)%n;cvLoad(i);cvLoad(i+1);
     [...$('cbar').children].forEach((e,k)=>{e.className=k<i?'done':k===i?'':'';if(k===i){void e.offsetWidth;e.className='on'}})}
   cvArm()}
 const DESK=matchMedia('(min-width:800px)');
-// 電腦版：「上次之後新增」移到說明右欄上方；手機版留在封面
-function newpPlace(){const n=$('newp');if(DESK.matches)document.querySelector('.letter').prepend(n);else document.querySelector('.ct').append(n)}
-DESK.addEventListener('change',newpPlace);newpPlace();
+const NEWP=$('newp'),NEWHOME=NEWP.parentNode;function placeNew(){const to=DESK.matches?$('rcol'):NEWHOME;if(NEWP.parentNode!==to)to.insertBefore(NEWP,DESK.matches?to.firstChild:null)}
+DESK.addEventListener('change',placeNew);
 function cvDots(){const R=$('cvr');if(!CV.desk||!R.children[0])return;const w=R.children[0].offsetWidth+12,end=R.scrollLeft+R.clientWidth>R.scrollWidth-4,i=end?SL.length-1:Math.min(SL.length-1,Math.round(R.scrollLeft/w));
   CV.db.forEach((e,k)=>e.classList.toggle('on',k===i));$('cvl').disabled=R.scrollLeft<4;$('cvn').disabled=end}
 function coverShow(){
@@ -495,7 +495,7 @@ function init(){
   NP=seen?P.filter(p=>p.c>seen):[];NV=new Set(seen?V.filter(v=>v.c>seen):[]);PALL=null;if(vy=='new'&&!NV.size)vy='all';
   const np=NP.length,nv=NV.size;
   $('newp').innerHTML=np||nv?`<button class="newp" id="newb">✨ 上次之後新增 ${[np?np+' 張照片':'',nv?nv+' 支影片':''].filter(Boolean).join('、')}</button>`:'';
-  if($('newb'))$('newb').onclick=showNew;
+  if($('newb'))$('newb').onclick=showNew;placeNew();
   if(DATA.updated)$('upd').textContent='更新於 '+new Date(DATA.updated).toLocaleString('zh-TW',{timeZone:'Asia/Taipei',month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit',hour12:false});
   if(mx)setTimeout(()=>{try{localStorage.setItem(sk,mx)}catch(e){}},4000);
   const best=BEST;
