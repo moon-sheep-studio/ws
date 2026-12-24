@@ -295,21 +295,21 @@ footer span{display:block;margin-top:2px}
 .letter{padding-top:34px;padding-bottom:10px}
 .how{gap:0;margin:0 0 20px;max-width:34em}
 .how li{gap:12px;align-items:baseline;padding:13px 0;border-top:1px solid var(--line);font:500 15px/1.65 var(--disp);letter-spacing:.03em}
-.letter .lead{margin:0 0 24px;max-width:none;font:700 24px/1.6 var(--disp);letter-spacing:.06em}
+p.lead{margin:0 0 24px;max-width:none;opacity:1;font:700 24px/1.6 var(--disp);letter-spacing:.06em}
 .lead i{display:block;font-style:normal}
 .how li:last-child{border-bottom:1px solid var(--line)}
 .how span:first-child{flex:0 0 1.5em;font-family:var(--font)}
-.letter .sig{font:500 16px/1.2 var(--disp);letter-spacing:.14em;color:var(--ink);opacity:.72;margin:0;max-width:none}
+p.sig{font:500 16px/1.2 var(--disp);letter-spacing:.14em;color:var(--ink);opacity:.72;margin:0;max-width:none}
 .letter.wrap{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center}
-.letter .lead,.rcol{grid-column:1/-1}
-.letter .sig{grid-column:2;grid-row:3;justify-self:end;padding:4px 0 10px}
+p.lead,.rcol{grid-column:1/-1}
+p.sig{grid-column:2;grid-row:3;justify-self:end;padding:4px 0 10px}
 .letter .a2btn{grid-column:1;grid-row:3;justify-self:start}
 .how{margin:0 0 16px}
 /* 按鈕與提示：細框、不填色，跟細線同一套 */
 .a2btn:not([hidden]){margin:0 0 6px;padding:9px 18px;min-height:44px;background:transparent;border:1px solid color-mix(in srgb,currentColor 34%,transparent);font:500 14px/1 var(--disp);letter-spacing:.1em}
 .newp{background:rgba(255,255,255,.12);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border:1px solid rgba(255,255,255,.55);padding:8px 16px;font:500 13.5px/1.2 var(--disp);letter-spacing:.08em}
 .rcol .newp{background:transparent;-webkit-backdrop-filter:none;backdrop-filter:none;color:var(--ink);border-color:color-mix(in srgb,currentColor 34%,transparent)}
-@media(min-width:800px){.cover.vb .ct h1{font-size:104px}.ct #team{font-size:28px}.stats b{font-size:42px}.stats span{font-size:12px}.stats>div{padding:0 30px}.letter.wrap{grid-template-columns:minmax(0,21em) minmax(0,31em);column-gap:clamp(40px,7vw,110px);align-items:start}.letter .lead{grid-column:1;grid-row:1;font-size:34px;margin:0 0 18px}.letter .sig{grid-column:1;grid-row:2;justify-self:start;font-size:19px;padding:0}.letter .a2btn{grid-column:1;grid-row:3}.rcol{grid-column:2;grid-row:1/span 3;padding-top:8px}.rcol .newp{margin:0 0 22px;font-size:15px}.how{max-width:none;margin:0}.how li{font-size:16.5px}}
+@media(min-width:800px){.cover.vb .ct h1{font-size:104px}.ct #team{font-size:28px}.stats b{font-size:42px}.stats span{font-size:12px}.stats>div{padding:0 30px}.cover.vb .ct{display:grid;grid-template-columns:max-content minmax(0,31em);column-gap:clamp(40px,7vw,110px);align-items:start;padding-bottom:26px}.cover.vb .ct>*{grid-column:1}.cover.vb .ct>.rcol{grid-column:2;grid-row:1/span 5}.ct p.lead{font-size:34px;margin:40px 0 16px}.ct p.sig{grid-row:auto;justify-self:start;font-size:19px;padding:0}.rcol .newp{margin:0 0 22px;font-size:15px}.how{max-width:none;margin:0}.how li{font-size:16.5px}.letter.mv{padding-top:0;padding-bottom:0}.letter.mv .a2btn:not([hidden]){margin:14px 0 4px}}
 </style>
 </head>
 <body>
@@ -443,8 +443,12 @@ function cvGo(i){const n=SL.length;if(!n)return;i=(i+n)%n;cvLoad(i);cvLoad(i+1);
     [...$('cbar').children].forEach((e,k)=>{e.className=k<i?'done':k===i?'':'';if(k===i){void e.offsetWidth;e.className='on'}})}
   cvArm()}
 const DESK=matchMedia('(min-width:800px)');
-const NEWP=$('newp'),NEWHOME=NEWP.parentNode;function placeNew(){const to=DESK.matches?$('rcol'):NEWHOME;if(NEWP.parentNode!==to)to.insertBefore(NEWP,DESK.matches?to.firstChild:null)}
-DESK.addEventListener('change',placeNew);
+// 電腦版：引言、簽名、右欄（新增提示＋說明清單）搬到名字旁邊排兩欄；手機版搬回封面下面
+const NEWP=$('newp'),CT=NEWP.parentNode,LET=document.querySelector('.letter'),LEAD=LET.querySelector('.lead'),SIG=LET.querySelector('.sig'),RCOL=$('rcol');
+function placeNew(){const d=DESK.matches;if(d===LET.classList.contains('mv'))return;LET.classList.toggle('mv',d);
+  if(d){CT.appendChild(LEAD);CT.appendChild(SIG);CT.appendChild(RCOL);RCOL.insertBefore(NEWP,RCOL.firstChild)}
+  else{const b=$('a2hs');LET.insertBefore(LEAD,b);LET.insertBefore(RCOL,b);LET.insertBefore(SIG,b);CT.appendChild(NEWP)}}
+placeNew();DESK.addEventListener('change',placeNew);
 function cvDots(){const R=$('cvr');if(!CV.desk||!R.children[0])return;const w=R.children[0].offsetWidth+12,end=R.scrollLeft+R.clientWidth>R.scrollWidth-4,i=end?SL.length-1:Math.min(SL.length-1,Math.round(R.scrollLeft/w));
   CV.db.forEach((e,k)=>e.classList.toggle('on',k===i));$('cvl').disabled=R.scrollLeft<4;$('cvn').disabled=end}
 function coverShow(){
