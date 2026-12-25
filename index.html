@@ -506,7 +506,7 @@ function load(){
   fetch(API+'?k='+KEY).then(r=>r.json()).then(D=>{
     if(D.error){try{localStorage.removeItem(ck)}catch(e){}if(shown)location.reload();else fail('這個連結無效','請跟月月羊確認一下連結');return}
     try{localStorage.setItem(ck,JSON.stringify(D))}catch(e){}
-    const sig=x=>[x.photos.length,x.videos.length,x.cover,(x.best||[]).join(),Math.max(0,...x.photos.map(p=>p.c||0),...x.videos.map(v=>v.c||0))].join('|');
+    const sig=x=>[x.photos.length,x.videos.length,x.cover,(x.best||[]).join(),x.folder||'',x.posts||0,x.msg||'',Math.max(0,...x.photos.map(p=>p.c||0),...x.videos.map(v=>v.c||0))].join('|');
     if(!shown||sig(D)!==sig(DATA))start(D);
   }).catch(()=>{if(!shown)fail('暫時讀不到資料','網路不穩或雲端忙碌，等一下再重新整理看看')});
 }
@@ -618,7 +618,7 @@ function init(){
     $('tly').innerHTML=ys;$('tl').hidden=false}
    // 給成員的話：內容從設定表來（D.msg），沒寫的成員維持原本兩行引言
    const M=String(DATA.msg||'').trim().split(/\n\s*\n/),LN=t=>t.split('\n').map(x=>`<i>${esc(x.trim())}</i>`).join('');if(M[0]){$('lth').innerHTML=LN(M[0]);const ps=M.slice(1),w=ps.map(t=>t.split('\n').length+1),tot=w.reduce((x,y)=>x+y,0);let k=ps.length,acc=0,best=1e9;w.forEach((x,i)=>{acc+=x;const d=Math.abs(tot-2*acc);if(d<=best){best=d;k=i+1}});
-    $('ltb').innerHTML=[ps.slice(0,k),ps.slice(k)].filter(g=>g.length).map(g=>`<div class="lc">${g.map(t=>`<p>${LN(t)}</p>`).join('')}</div>`).join('');$('ltb').lastChild.appendChild($('lt').querySelector('.sig'));
+    const SG=$('lt').querySelector('.sig');$('ltb').innerHTML=[ps.slice(0,k),ps.slice(k)].filter(g=>g.length).map(g=>`<div class="lc">${g.map(t=>`<p>${LN(t)}</p>`).join('')}</div>`).join('');($('ltb').lastChild||$('ltb')).appendChild(SG);
     if(days[0]){$('ltd').hidden=false;$('ltd').textContent='Since '+days[0]}}}
   // 上次來之後新增
   const sk='ws_seen_'+KEY,seen=+localStorage.getItem(sk)||0,mx=Math.max(0,...P.map(p=>p.c||0),...V.map(v=>v.c||0));
