@@ -408,6 +408,11 @@ p.sig{grid-column:2;grid-row:3;justify-self:end;padding:4px 0 10px}
 .rcol .how{grid-row:2;grid-auto-rows:1fr;align-content:stretch}.rcol .how li{align-items:center;align-content:center}}
 @media(min-width:1700px){.rcol .qa>*{gap:5px;font-size:13px}.rcol .qa i{width:26px;height:26px}.rcol .qa svg{width:13px;height:13px}}
 @media(min-width:1800px){.rcol .qa{display:flex;justify-content:flex-start;gap:18px;width:auto;min-width:0;margin-top:-4px}.rcol .qa>*{gap:7px;min-height:36px;font-size:15px;letter-spacing:.04em}.rcol .qa i{width:32px;height:32px}.rcol .qa svg{width:16px;height:16px}}
+#qsng .s1,#qsng.on .s0{display:none}#qsng.on .s1{display:block}
+@media(min-width:800px){.qa.q4{display:grid;grid-template-columns:repeat(2,max-content);justify-content:start;gap:8px 22px}}
+@media(min-width:1180px) and (max-width:1499px){.cover.vb .ct>.qa.q4{gap:8px 18px}}
+@media(min-width:1500px){.rcol .qa.q4{grid-template-columns:repeat(2,max-content);justify-content:space-between;gap:5px 0}}
+@media(min-width:1800px){.rcol .qa.q4{display:grid;justify-content:start;gap:8px 28px}}
 .ltm{display:none}
 @media(max-width:799px){
 #lt.fold:not(.open) #ltb{max-height:62px;overflow:hidden;pointer-events:none;-webkit-user-select:none;user-select:none;-webkit-mask-image:linear-gradient(#000 50%,rgba(0,0,0,.45));mask-image:linear-gradient(#000 50%,rgba(0,0,0,.45))}
@@ -429,6 +434,7 @@ p.sig{grid-column:2;grid-row:3;justify-self:end;padding:4px 0 10px}
   <div class="cbar" id="cbar"></div>
   <nav class="qa" id="qa" aria-label="快捷">
     <button id="qthm" type="button"><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.2A8 8 0 0 1 9.8 4 8 8 0 1 0 20 14.2z"/></svg></i><span>切換深色</span></button>
+    <button id="qsng" type="button" hidden aria-pressed="false"><i><svg class="s0" viewBox="0 0 24 24" aria-hidden="true"><path d="M9.5 17.5V6.2l9-1.9v11.2"/><circle cx="7" cy="17.5" r="2.5"/><circle cx="16" cy="15.5" r="2.5"/></svg><svg class="s1" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6v12M15 6v12"/></svg></i><span>播放歌聲</span></button>
     <a id="qdrv" hidden target="_blank" rel="noopener"><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7.5a2 2 0 0 1 2-2h4.2l2 2.3H19a2 2 0 0 1 2 2v7.7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg></i><span>雲端硬碟</span></a>
     <button id="qa2" type="button" hidden><i><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="4.5"/><path d="M12 8.5v7M8.5 12h7"/></svg></i><span>加主畫面</span></button>
     <button id="qbm" type="button" hidden><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7.5 4h9a1.5 1.5 0 0 1 1.5 1.5V20l-6-4.2L6 20V5.5A1.5 1.5 0 0 1 7.5 4z"/></svg></i><span>加入書籤</span></button>
@@ -518,6 +524,23 @@ const ym=d=>{const[y,m]=d.split('.');return m=='00'?y+' 其他':`${y}年${+m}月
 const dayLabel=p=>{const[y,m,d]=p.d.split('.');if(d=='00')return p.l||'其他';const w=new Date(+y,+m-1,+d).getDay();return `${+m}月${+d}日 週${WK[w]}`};
 const full=p=>{const[y,m,d]=p.d.split('.');return d=='00'?`${ym(p.d)} · ${p.l||''}`:`${y}年${+m}月${+d}日`};
 
+const SNG={a:null,on:false,held:false,ready:'',p:null,pv:'',url:''};
+const SIL='data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQAAAAA=';
+function sngUI(){const b=$('qsng');b.classList.toggle('on',SNG.on);b.lastElementChild.textContent=SNG.on?'暫停歌聲':'播放歌聲';b.setAttribute('aria-pressed',SNG.on)}
+function sngLoad(){const v=DATA.song;if(SNG.p&&SNG.pv===v)return SNG.p;SNG.pv=v;
+  return SNG.p=fetch(API+'?k='+KEY+'&song=1').then(r=>r.json()).then(j=>{if(!j.a)throw 0;const s=atob(j.a),u=new Uint8Array(s.length);for(let i=0;i<s.length;i++)u[i]=s.charCodeAt(i);
+    if(SNG.url)URL.revokeObjectURL(SNG.url);return SNG.url=URL.createObjectURL(new Blob([u],{type:j.m||'audio/mpeg'}))}).catch(e=>{SNG.p=null;throw e})}
+function sngStop(){SNG.on=false;if(SNG.a)SNG.a.pause();sngUI()}
+async function sngPlay(){const a=SNG.a||(SNG.a=new Audio());a.loop=true;SNG.on=true;sngUI();const v=DATA.song;
+  try{if(SNG.ready!==v){a.src=SIL;a.play().catch(()=>{});const u=await sngLoad();if(!SNG.on||DATA.song!==v)return;a.src=u;SNG.ready=v}}
+  catch(e){SNG.on=false;a.pause();sngUI();toast('歌聲暫時讀不到，等一下再試試');return}
+  try{await a.play()}catch(e){if(!SNG.on)return;SNG.on=false;sngUI();if(e&&e.name=='NotAllowedError')toast('再點一次「播放歌聲」就會開始')}}
+function sngSet(){const has=/^[\w-]{10,}$/.test(DATA.song||'');$('qsng').hidden=!has;$('qa').classList.toggle('q4',has);if(window.qaFit)qaFit();
+  if(!has||(SNG.ready&&SNG.ready!==DATA.song)){SNG.held=false;if(SNG.on)sngStop()}
+  if(has&&!(navigator.connection&&navigator.connection.saveData))setTimeout(()=>{if(DATA.song)sngLoad().catch(()=>{})},4000)}
+$('qsng').onclick=()=>{SNG.held=false;SNG.on?sngStop():sngPlay()};
+new MutationObserver(()=>{const pl=$('vo').classList.contains('playing');if(pl&&SNG.on){SNG.held=true;sngStop()}else if(!pl&&SNG.held){SNG.held=false;sngPlay()}}).observe($('vo'),{attributes:true,attributeFilter:['class']});
+document.addEventListener('visibilitychange',()=>{if(document.hidden){if(SNG.on){SNG.vh=true;sngStop()}}else if(SNG.vh){SNG.vh=false;if(!SNG.held)sngPlay()}});
 function fail(t,m){$('boot').innerHTML=`<div><b>${esc(t)}</b>${esc(m)}</div>`}
 function load(){
   if(!KEY){fail('這個連結不完整','請跟月月羊要一次完整的連結');return}
@@ -526,7 +549,7 @@ function load(){
   fetch(API+'?k='+KEY).then(r=>r.json()).then(D=>{
     if(D.error){try{localStorage.removeItem(ck)}catch(e){}if(shown)location.reload();else fail('這個連結無效','請跟月月羊確認一下連結');return}
     try{localStorage.setItem(ck,JSON.stringify(D))}catch(e){}
-    const sig=x=>[x.photos.length,x.videos.length,x.cover,(x.best||[]).join(),x.folder||'',x.posts||0,x.msg||'',x.shoot?x.videos.map(v=>(v.sd||'').slice(2)).join('')+(x.xd||[]).join():'',Math.max(0,...x.photos.map(p=>p.c||0),...x.videos.map(v=>v.c||0))].join('|');
+    const sig=x=>[x.photos.length,x.videos.length,x.cover,(x.best||[]).join(),x.folder||'',x.posts||0,x.msg||'',x.song||'',x.videos.reduce((h,v)=>{const t=v.d+v.t+(v.p||'');for(let i=0;i<t.length;i++)h=(h*31+t.charCodeAt(i))|0;return h},0),x.shoot?x.videos.map(v=>(v.sd||'').slice(2)).join('')+(x.xd||[]).join():'',Math.max(0,...x.photos.map(p=>p.c||0),...x.videos.map(v=>v.c||0))].join('|');
     if(!shown||sig(D)!==sig(DATA))start(D);
   }).catch(()=>{if(!shown)fail('暫時讀不到資料','網路不穩或雲端忙碌，等一下再重新整理看看')});
 }
@@ -536,7 +559,7 @@ function start(D){
   A=D.photos.map(p=>({...p,r:r(p)}));
   P=A.slice().sort((a,b)=>b.d.localeCompare(a.d)||a.n.localeCompare(b.n));
   P.total=P.length;
-  V=D.videos.slice().sort((a,b)=>b.d.localeCompare(a.d)||b.c-a.c);
+  V=D.videos.map(v=>D.shoot&&v.sd&&v.sd!==v.d?{...v,d:v.sd,d0:v.d}:v).sort((a,b)=>b.d.localeCompare(a.d)||b.c-a.c);
   V.forEach(v=>v.k=nz(v.t)+'\u0001'+nz(v.l||''));
   YEARS=[...new Set([...P.map(p=>p.d.slice(0,4)),...V.map(v=>v.d.slice(0,4))])].filter(y=>y!='0000').sort().reverse();
   P.forEach(p=>{if(!p.y)p.y=p.d.slice(0,4)});V.forEach(v=>{if(!v.y)v.y=v.d.slice(0,4)});
@@ -570,8 +593,9 @@ function placeNew(){const d=DESK.matches;if(d===LET.classList.contains('mv'))ret
   if(d){$('stats').after(ST2);CT.appendChild(LT);CT.appendChild(RCOL);RCOL.appendChild(QA)}
   else{LET.appendChild(ST2);LET.appendChild(LT);LET.appendChild(RCOL);$('cbar').after(QA)}}
 placeNew();DESK.addEventListener('change',placeNew);
-const MID=matchMedia('(min-width:1180px) and (max-width:1499px)');function placeQA(){if(!DESK.matches)return;const t=MID.matches?CT:RCOL;if(QA.parentNode!==t)t.appendChild(QA)}placeQA();MID.addEventListener('change',placeQA);DESK.addEventListener('change',placeQA);
-function ltFit(){const b=$('ltb');if(!b.firstChild){RCOL.style.removeProperty('--lh');RCOL.style.removeProperty('--lth');return}const a=LT.getBoundingClientRect(),c=b.getBoundingClientRect();const hl=e=>{const s=getComputedStyle(e);return Math.max(0,(parseFloat(s.lineHeight)-parseFloat(s.fontSize))/2-1)||0},p=b.querySelector('p'),bot=Math.max(...[...b.children].map(x=>{const e=x.lastElementChild||x;return e.getBoundingClientRect().bottom-hl(e)}));RCOL.style.setProperty('--lh',Math.round((p?p.getBoundingClientRect().top+hl(p):c.top)-a.top)+'px');RCOL.style.setProperty('--lth',Math.round(bot-a.top)+'px')}
+const MID=matchMedia('(min-width:1180px) and (max-width:1499px)');function placeQA(){if(!DESK.matches)return;const t=MID.matches?CT:RCOL;if(QA.parentNode!==t)t.appendChild(QA);if(window.qaFit)qaFit()}placeQA();MID.addEventListener('change',placeQA);DESK.addEventListener('change',placeQA);
+function ltFit(){const b=$('ltb');if(!b.firstChild){RCOL.style.removeProperty('--lh');RCOL.style.removeProperty('--lth');return}const a=LT.getBoundingClientRect(),c=b.getBoundingClientRect();const hl=e=>{const s=getComputedStyle(e);return Math.max(0,(parseFloat(s.lineHeight)-parseFloat(s.fontSize))/2-1)||0},p=b.querySelector('p'),bot=Math.max(...[...b.children].map(x=>{const e=x.lastElementChild||x;return e.getBoundingClientRect().bottom-hl(e)}));RCOL.style.setProperty('--lh',Math.round((p?p.getBoundingClientRect().top+hl(p):c.top)-a.top)+'px');RCOL.style.setProperty('--lth',Math.round(bot-a.top)+'px');qaFit()}
+function qaFit(){const c2=$('ltb').children[1];QA.style.width=QA.parentNode===CT&&QA.classList.contains('q4')&&c2?Math.round(c2.getBoundingClientRect().width)+'px':''}
 addEventListener('resize',ltFit);if(window.ResizeObserver)new ResizeObserver(ltFit).observe(LT);if(document.fonts&&document.fonts.ready)document.fonts.ready.then(ltFit);
 $('ltm').onclick=()=>{const o=LT.classList.toggle('open'),B=$('ltm');B.firstElementChild.textContent=o?'收起':'閱讀更多';B.setAttribute('aria-expanded',o);if(!o){const y=LT.getBoundingClientRect().top;if(y<12)scrollTo(0,scrollY+y-16)}};
 function cvDots(){const R=$('cvr');if(!CV.desk||!R.children[0])return;const w=R.children[0].offsetWidth+12,end=R.scrollLeft+R.clientWidth>R.scrollWidth-4,i=end?SL.length-1:Math.min(SL.length-1,Math.round(R.scrollLeft/w));
@@ -631,6 +655,7 @@ function init(){
   // 第二排數字＋時間線：都從現有清單算出來，不必另外維護
   {const fd=d=>/^\d{4}\.\d\d\.\d\d$/.test(d||'')&&!d.endsWith('00'),by={};[...P.map(x=>x.d),...V.map(v=>DATA.shoot?v.sd:v.d),...(DATA.shoot&&DATA.xd||[])].filter(fd).forEach(d=>by[d]=(by[d]||0)+1);
    const days=Object.keys(by).sort(),n=days.length,mn=Math.round(V.reduce((t,v)=>t+(v.s||0),0)/60),gb=Math.round(V.reduce((t,v)=>t+(v.mb||0),0)/1024);
+   sngSet();
    if(/^[\w-]{10,}$/.test(DATA.folder||'')){const a=$('qdrv');a.href='https://drive.google.com/drive/folders/'+DATA.folder;a.hidden=false}
    $('s2n').innerHTML=[[n,'次相遇'],[mn,'分鐘影片'],+DATA.posts?[+DATA.posts,'篇貼文']:[gb,'GB 原檔']].filter(x=>x[0]).map(([v,l])=>`<div><b>${v.toLocaleString()}</b><span>${l}</span></div>`).join('');
    // 第二排的欄寬跟著第一排，直線才會對齊
