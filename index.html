@@ -526,7 +526,7 @@ function load(){
   fetch(API+'?k='+KEY).then(r=>r.json()).then(D=>{
     if(D.error){try{localStorage.removeItem(ck)}catch(e){}if(shown)location.reload();else fail('這個連結無效','請跟月月羊確認一下連結');return}
     try{localStorage.setItem(ck,JSON.stringify(D))}catch(e){}
-    const sig=x=>[x.photos.length,x.videos.length,x.cover,(x.best||[]).join(),x.folder||'',x.posts||0,x.msg||'',Math.max(0,...x.photos.map(p=>p.c||0),...x.videos.map(v=>v.c||0))].join('|');
+    const sig=x=>[x.photos.length,x.videos.length,x.cover,(x.best||[]).join(),x.folder||'',x.posts||0,x.msg||'',x.shoot?x.videos.map(v=>(v.sd||'').slice(2)).join('')+(x.xd||[]).join():'',Math.max(0,...x.photos.map(p=>p.c||0),...x.videos.map(v=>v.c||0))].join('|');
     if(!shown||sig(D)!==sig(DATA))start(D);
   }).catch(()=>{if(!shown)fail('暫時讀不到資料','網路不穩或雲端忙碌，等一下再重新整理看看')});
 }
@@ -629,7 +629,7 @@ function init(){
   if(JOIN&&END)st.push([Math.round((Date.parse(END)-Date.parse(JOIN))/864e5)+1,'天']);
   $('stats').innerHTML=st.map(([n,l])=>`<div><b>${n.toLocaleString()}</b><span>${l}</span></div>`).join('');
   // 第二排數字＋時間線：都從現有清單算出來，不必另外維護
-  {const fd=x=>/^\d{4}\.\d\d\.\d\d$/.test(x.d)&&!x.d.endsWith('00'),by={};[...P,...V].filter(fd).forEach(x=>by[x.d]=(by[x.d]||0)+1);
+  {const fd=d=>/^\d{4}\.\d\d\.\d\d$/.test(d||'')&&!d.endsWith('00'),by={};[...P.map(x=>x.d),...V.map(v=>DATA.shoot?v.sd:v.d),...(DATA.shoot&&DATA.xd||[])].filter(fd).forEach(d=>by[d]=(by[d]||0)+1);
    const days=Object.keys(by).sort(),n=days.length,mn=Math.round(V.reduce((t,v)=>t+(v.s||0),0)/60),gb=Math.round(V.reduce((t,v)=>t+(v.mb||0),0)/1024);
    if(/^[\w-]{10,}$/.test(DATA.folder||'')){const a=$('qdrv');a.href='https://drive.google.com/drive/folders/'+DATA.folder;a.hidden=false}
    $('s2n').innerHTML=[[n,'次相遇'],[mn,'分鐘影片'],+DATA.posts?[+DATA.posts,'篇貼文']:[gb,'GB 原檔']].filter(x=>x[0]).map(([v,l])=>`<div><b>${v.toLocaleString()}</b><span>${l}</span></div>`).join('');
