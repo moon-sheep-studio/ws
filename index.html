@@ -312,7 +312,7 @@ p.sig{grid-column:2;grid-row:3;justify-self:end;padding:4px 0 10px}
 .cover.vb .newp{background:transparent;-webkit-backdrop-filter:none;backdrop-filter:none;color:var(--ink);border-color:color-mix(in srgb,currentColor 34%,transparent)}
 @media(min-width:800px){.cover.vb .ct h1{font-size:104px}.ct #team{font-size:28px}.stats b{font-size:42px}.stats span{font-size:12px}.stats>div{padding:0 30px}.cover.vb .ct{display:grid;grid-template-columns:max-content minmax(0,1fr);column-gap:clamp(36px,5vw,110px);align-items:start;padding-bottom:26px}.cover.vb .ct>#team{grid-column:1;grid-row:1}.cover.vb .ct>h1{grid-column:1;grid-row:2}.cover.vb .ct>.stats{grid-column:1;grid-row:3}.cover.vb .ct>#newp{grid-column:2;grid-row:1;align-self:center}.cover.vb .newp{margin:0;padding:5px 14px;font-size:14px}.ct p.lead{grid-column:2;grid-row:2;align-self:center;font-size:34px;line-height:1.5;margin:6px 0 0}.ct p.sig{grid-column:2;grid-row:3;justify-self:start;align-self:start;font-size:19px;padding:12px 0 0}.cover.vb .ct>.rcol{grid-column:1/-1;grid-row:4;max-width:34em;margin-top:30px}.how{max-width:none;margin:0}.how li{font-size:16.5px;padding:11px 0}.letter.mv{padding-top:0;padding-bottom:0}.letter.mv .a2btn:not([hidden]){margin:14px 0 4px}}
 @media(min-width:1180px){.cover.vb .ct{grid-template-columns:max-content max-content minmax(0,27em);justify-content:space-between;padding-right:clamp(16px,4vw,64px)}.cover.vb .ct>#newp{grid-column:3}.cover.vb .ct>.rcol{grid-column:3;grid-row:2/span 2;max-width:none;margin-top:12px}}
-@media(min-width:1600px){.cover.vb .ct{grid-template-columns:max-content max-content minmax(0,30em)}.cover.vb .ct h1{font-size:132px}.ct #team{font-size:33px}.stats b{font-size:52px}.stats span{font-size:14px}.stats>div{padding:0 36px}.ct p.lead{font-size:42px}.ct p.sig{font-size:23px;padding-top:16px}.how li{font-size:19px;padding:14px 0}.cover.vb .newp{font-size:16px;padding:7px 16px}}
+@media(min-width:1700px){.cover.vb .ct{grid-template-columns:max-content max-content minmax(0,30em)}.cover.vb .ct h1{font-size:132px}.ct #team{font-size:33px}.stats b{font-size:52px}.stats span{font-size:14px}.stats>div{padding:0 36px}.ct p.lead{font-size:42px}.ct p.sig{font-size:23px;padding-top:16px}.how li{font-size:19px;padding:14px 0}.cover.vb .newp{font-size:16px;padding:7px 16px}}
 
 /* 給成員的話＋第二排數字＋四格說明 */
 .lt{grid-column:1/-1;margin:0 0 30px}
@@ -371,7 +371,7 @@ p.sig{grid-column:2;grid-row:3;justify-self:end;padding:4px 0 10px}
 .how li b+span,.how .thm b+span{font-size:15px}
 .thm button{gap:14px;padding:13px 0}
 }
-@media(min-width:1600px){
+@media(min-width:1700px){
 .cover.vb .ct{grid-template-columns:max-content max-content max-content}
 #stats2 b{font-size:36px}.tlb{height:52px}.tly{font-size:16px}#tl p.tlc{font-size:13px}.ct .lt p.ld{font-size:25px}.ct .lt p.lead{font-size:36px}.ct .lb{max-width:none}.ct .lb p{font-size:18px}
 .ct .lt p.sig{font-size:20px}.how li{font-size:18px}.how li b+span,.how .thm b+span{font-size:17px}
@@ -396,8 +396,27 @@ p.sig{grid-column:2;grid-row:3;justify-self:end;padding:4px 0 10px}
 .qa>*:hover i{background:color-mix(in srgb,currentColor 10%,transparent)}
 .qa svg{width:16px;height:16px}
 }
-@media(min-width:1500px){.how li:nth-last-child(2):nth-child(odd){border-bottom:0}.how li:last-child{border-bottom:1px solid var(--line)}.qa{display:grid;justify-items:start;gap:4px;margin-top:18px}}
-@media(min-width:1600px){.qa>*{font-size:16px}.qa i{width:36px;height:36px}.qa svg{width:18px;height:18px}}
+@media(min-width:800px){.rcol{display:flex;flex-direction:column}.rcol .qa{order:-1;margin:0 0 16px}#tl p.tlc{margin-top:13px}}
+@media(max-width:799px){#tl p.tlc{margin-top:10px}}
+@media(min-width:1180px) and (max-width:1499px){.cover.vb .ct>.qa{grid-column:2;grid-row:1/span 5;justify-self:end;align-self:start;margin:-4px 0 0;gap:10px 18px;z-index:1}
+.cover.vb .ct>.rcol{grid-column:1/-1;grid-row:6;margin-top:30px}.cover.vb .ct>#newp{grid-row:7}
+.rcol .how{grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:1fr;column-gap:28px}
+.rcol .how li{grid-template-columns:1.6em auto auto;justify-content:start;align-items:center;gap:12px;padding:14px 0;border-bottom:1px solid var(--line)}.rcol .how li>span:first-child{grid-row:1}}
+@media(min-width:1500px){.how li:nth-last-child(2):nth-child(odd){border-bottom:0}.how li:last-child{border-bottom:1px solid var(--line)}
+.cover.vb .ct>.rcol{display:grid;grid-template-rows:var(--lh,auto) 1fr;min-height:var(--lth,0px)}
+.rcol .qa{grid-row:1;align-self:start;display:grid;grid-template-columns:repeat(3,auto);justify-content:space-between;gap:0;width:0;min-width:100%;margin:-2px 0 0}.rcol .qa>*{gap:4px;min-height:30px;font-size:12px;letter-spacing:0}.rcol .qa i{width:24px;height:24px}.rcol .qa svg{width:12px;height:12px}
+.rcol .how{grid-row:2;grid-auto-rows:1fr;align-content:stretch}.rcol .how li{align-items:center;align-content:center}}
+@media(min-width:1700px){.rcol .qa>*{gap:5px;font-size:13px}.rcol .qa i{width:26px;height:26px}.rcol .qa svg{width:13px;height:13px}}
+@media(min-width:1800px){.rcol .qa{display:flex;justify-content:flex-start;gap:18px;width:auto;min-width:0;margin-top:-4px}.rcol .qa>*{gap:7px;min-height:36px;font-size:15px;letter-spacing:.04em}.rcol .qa i{width:32px;height:32px}.rcol .qa svg{width:16px;height:16px}}
+.ltm{display:none}
+@media(max-width:799px){
+#lt.fold:not(.open) #ltb{max-height:62px;overflow:hidden;pointer-events:none;-webkit-user-select:none;user-select:none;-webkit-mask-image:linear-gradient(#000 50%,rgba(0,0,0,.45));mask-image:linear-gradient(#000 50%,rgba(0,0,0,.45))}
+#lt.fold:not(.open) #ltb i{filter:blur(5px)}
+#lt.fold:not(.open) #ltb .lc:first-child p:first-child i:first-child{filter:blur(1.4px)}
+.ltm:not([hidden]){display:flex;align-items:center;gap:8px;margin:14px auto 0;padding:10px 22px;border:1px solid color-mix(in srgb,currentColor 34%,transparent);border-radius:999px;background:none;color:var(--ink);font:500 13.5px/1 var(--disp);letter-spacing:.16em;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.ltm svg{width:12px;height:12px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+#lt.open .ltm{margin-top:22px}#lt.open .ltm svg{transform:rotate(180deg)}
+}
 </style>
 </head>
 <body>
@@ -426,19 +445,20 @@ p.sig{grid-column:2;grid-row:3;justify-self:end;padding:4px 0 10px}
 </header>
 
 <section class="pad letter wrap">
-  <div id="stats2"><div class="stats" id="s2n"></div><div class="tl" id="tl" hidden><div class="tlb" id="tlb"></div><div class="tly" id="tly"></div><p class="tlc">每一條線，都是拍到妳的一天</p></div></div>
+  <div id="stats2"><div class="stats" id="s2n"></div><div class="tl" id="tl" hidden><div class="tlb" id="tlb"></div><div class="tly" id="tly"></div><p class="tlc">每一條線，都是相遇的那一天</p></div></div>
   <div class="lt" id="lt">
   <p class="ld" id="ltd" hidden></p>
   <p class="lead" id="lth"><i>從開始到現在</i><i>留下的照片和影片</i></p>
   <div class="lb" id="ltb"></div>
+  <button class="ltm" id="ltm" type="button" hidden aria-expanded="false"><span>閱讀更多</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 9l7 7 7-7"/></svg></button>
   <p class="sig">— 月月羊🐑</p>
   </div>
   <div class="rcol" id="rcol">
   <ul class="how">
-    <li data-n="p"><span>📅</span><b>捏一下</b><span>切年月日</span></li>
-    <li data-n="v"><span>🎬</span><b>打歌名</b><span>找影片</span></li>
-    <li><span>📥</span><b>點一張</b><span>存到照片</span></li>
-    <li><span>🙈</span><b>放錯了</b><span>跟我縮哦哦~~~</span></li>
+    <li data-n="p"><span>📅</span><b>雙指縮放</b><span>切換年月日大小</span></li>
+    <li data-n="v"><span>🎬</span><b>輸入曲目</b><span>可以找相關影片</span></li>
+    <li><span>📥</span><b>存到相簿</b><span>直接存到手機</span></li>
+    <li><span>🙈</span><b>如果放錯</b><span>再趕快跟我說~~</span></li>
   </ul>
   </div>
 </section>
@@ -550,6 +570,10 @@ function placeNew(){const d=DESK.matches;if(d===LET.classList.contains('mv'))ret
   if(d){$('stats').after(ST2);CT.appendChild(LT);CT.appendChild(RCOL);RCOL.appendChild(QA)}
   else{LET.appendChild(ST2);LET.appendChild(LT);LET.appendChild(RCOL);$('cbar').after(QA)}}
 placeNew();DESK.addEventListener('change',placeNew);
+const MID=matchMedia('(min-width:1180px) and (max-width:1499px)');function placeQA(){if(!DESK.matches)return;const t=MID.matches?CT:RCOL;if(QA.parentNode!==t)t.appendChild(QA)}placeQA();MID.addEventListener('change',placeQA);DESK.addEventListener('change',placeQA);
+function ltFit(){const b=$('ltb');if(!b.firstChild){RCOL.style.removeProperty('--lh');RCOL.style.removeProperty('--lth');return}const a=LT.getBoundingClientRect(),c=b.getBoundingClientRect();const hl=e=>{const s=getComputedStyle(e);return Math.max(0,(parseFloat(s.lineHeight)-parseFloat(s.fontSize))/2-1)||0},p=b.querySelector('p'),bot=Math.max(...[...b.children].map(x=>{const e=x.lastElementChild||x;return e.getBoundingClientRect().bottom-hl(e)}));RCOL.style.setProperty('--lh',Math.round((p?p.getBoundingClientRect().top+hl(p):c.top)-a.top)+'px');RCOL.style.setProperty('--lth',Math.round(bot-a.top)+'px')}
+addEventListener('resize',ltFit);if(window.ResizeObserver)new ResizeObserver(ltFit).observe(LT);if(document.fonts&&document.fonts.ready)document.fonts.ready.then(ltFit);
+$('ltm').onclick=()=>{const o=LT.classList.toggle('open'),B=$('ltm');B.firstElementChild.textContent=o?'收起':'閱讀更多';B.setAttribute('aria-expanded',o);if(!o){const y=LT.getBoundingClientRect().top;if(y<12)scrollTo(0,scrollY+y-16)}};
 function cvDots(){const R=$('cvr');if(!CV.desk||!R.children[0])return;const w=R.children[0].offsetWidth+12,end=R.scrollLeft+R.clientWidth>R.scrollWidth-4,i=end?SL.length-1:Math.min(SL.length-1,Math.round(R.scrollLeft/w));
   CV.db.forEach((e,k)=>e.classList.toggle('on',k===i));$('cvl').disabled=R.scrollLeft<4;$('cvn').disabled=end}
 function coverShow(){
@@ -608,7 +632,7 @@ function init(){
   {const fd=x=>/^\d{4}\.\d\d\.\d\d$/.test(x.d)&&!x.d.endsWith('00'),by={};[...P,...V].filter(fd).forEach(x=>by[x.d]=(by[x.d]||0)+1);
    const days=Object.keys(by).sort(),n=days.length,mn=Math.round(V.reduce((t,v)=>t+(v.s||0),0)/60),gb=Math.round(V.reduce((t,v)=>t+(v.mb||0),0)/1024);
    if(/^[\w-]{10,}$/.test(DATA.folder||'')){const a=$('qdrv');a.href='https://drive.google.com/drive/folders/'+DATA.folder;a.hidden=false}
-   $('s2n').innerHTML=[[n,'天有妳'],[mn,'分鐘影片'],+DATA.posts?[+DATA.posts,'篇貼文']:[gb,'GB 原檔']].filter(x=>x[0]).map(([v,l])=>`<div><b>${v.toLocaleString()}</b><span>${l}</span></div>`).join('');
+   $('s2n').innerHTML=[[n,'次相遇'],[mn,'分鐘影片'],+DATA.posts?[+DATA.posts,'篇貼文']:[gb,'GB 原檔']].filter(x=>x[0]).map(([v,l])=>`<div><b>${v.toLocaleString()}</b><span>${l}</span></div>`).join('');
    // 第二排的欄寬跟著第一排，直線才會對齊
    const S1=$('stats'),sync=()=>{const c=[...S1.children].map(e=>e.getBoundingClientRect().width);if(c[0])$('s2n').style.gridTemplateColumns=c.slice(0,2).map(w=>w.toFixed(1)+'px').join(' ')+' auto'};
    sync();if(window.ResizeObserver){const ro=new ResizeObserver(sync);[...S1.children].forEach(e=>ro.observe(e))}if(document.fonts&&document.fonts.ready)document.fonts.ready.then(sync);addEventListener('resize',sync);
@@ -617,9 +641,9 @@ function init(){
     let ys='';for(let y=+days[0].slice(0,4);y<=+days[n-1].slice(0,4);y++){const x=Math.max(0,(Date.UTC(y,0,1)/864e5-a)/sp*100);ys+=`<span style="${x>90?'right:0':'left:'+x.toFixed(2)+'%'}">${y}</span>`}
     $('tly').innerHTML=ys;$('tl').hidden=false}
    // 給成員的話：內容從設定表來（D.msg），沒寫的成員維持原本兩行引言
-   const M=String(DATA.msg||'').trim().split(/\n\s*\n/),LN=t=>t.split('\n').map(x=>`<i>${esc(x.trim())}</i>`).join('');if(M[0]){$('lth').innerHTML=LN(M[0]);const ps=M.slice(1),w=ps.map(t=>t.split('\n').length+1),tot=w.reduce((x,y)=>x+y,0);let k=ps.length,acc=0,best=1e9;w.forEach((x,i)=>{acc+=x;const d=Math.abs(tot-2*acc);if(d<=best){best=d;k=i+1}});
+   const M=String(DATA.msg||'').trim().split(/\n\s*\n/),LN=t=>t.split('\n').map(x=>`<i>${esc(x.trim())}</i>`).join('');if(M[0]){$('lth').innerHTML=LN(M[0]);LT.classList.add('fold');$('ltm').hidden=false;const ps=M.slice(1),w=ps.map(t=>t.split('\n').length+1),tot=w.reduce((x,y)=>x+y,0);let k=ps.length,acc=0,best=1e9;w.forEach((x,i)=>{acc+=x;const d=Math.abs(tot-2*acc);if(d<=best){best=d;k=i+1}});
     const SG=$('lt').querySelector('.sig');$('ltb').innerHTML=[ps.slice(0,k),ps.slice(k)].filter(g=>g.length).map(g=>`<div class="lc">${g.map(t=>`<p>${LN(t)}</p>`).join('')}</div>`).join('');($('ltb').lastChild||$('ltb')).appendChild(SG);
-    if(days[0]){$('ltd').hidden=false;$('ltd').textContent='Since '+days[0]}}}
+    if(days[0]){$('ltd').hidden=false;$('ltd').textContent='Since '+days[0]}}ltFit()}
   // 上次來之後新增
   const sk='ws_seen_'+KEY,seen=+localStorage.getItem(sk)||0,mx=Math.max(0,...P.map(p=>p.c||0),...V.map(v=>v.c||0));
   NP=seen?P.filter(p=>p.c>seen):[];NV=new Set(seen?V.filter(v=>v.c>seen):[]);PALL=null;if(vy=='new'&&!NV.size)vy='all';
@@ -668,7 +692,7 @@ function lib(anchor){
     h=`<div class="when" id="when"></div><div class="all ${z==6?'c1':''}" style="--c:${c}">${P.map((p,i)=>z==6?`<button data-i="${i}" data-d="${p.d}"><img src="${TH(p.id,BIG())}" loading="lazy" decoding="async" alt="" style="aspect-ratio:${p.w&&p.h?p.w+'/'+p.h:'2/3'}"></button>`:mk(p,i)).join('')}</div>`;
   }else if(z==2){
     const g=group(p=>p.d);
-    h=`<div class="when" id="when"></div><div class="pad days">`+g.map(([d,ps])=>`<div class="day" data-d="${d}"><h3>${esc(dayLabel(ps[0]))}${ps[0].l&&!d.endsWith('00')?`<em>${esc(ps[0].l)}</em>`:''}<button class="dld" data-dl="${d}">${touch?'存到照片':'下載這天'}</button><small>${d.slice(0,4)} · ${count(d)} 張</small></h3><div class="dg">${dayTiles(d,ps)}</div></div>`).join('')+`</div>`;
+    h=`<div class="when" id="when"></div><div class="pad days">`+g.map(([d,ps])=>`<div class="day" data-d="${d}"><h3>${esc(dayLabel(ps[0]))}${ps[0].l&&!d.endsWith('00')?`<em>${esc(ps[0].l)}</em>`:''}<button class="dld" data-dl="${d}">${touch?'存到相簿':'下載這天'}</button><small>${d.slice(0,4)} · ${count(d)} 張</small></h3><div class="dg">${dayTiles(d,ps)}</div></div>`).join('')+`</div>`;
   }else if(z==1){
     const g=group(p=>p.d.slice(0,7));
     h=`<div class="pad"><div class="cards m">`+g.map(([m,ps])=>`<button class="card" data-m="${m}" data-d="${ps[0].d}"><img src="${TH(ps[0].id,800)}" loading="lazy" decoding="async" alt=""><div><b>${esc(ym(m+'.01').replace(/^\d+年/,''))}</b><span>${m.slice(0,4)} · ${count(m)} 張</span></div></button>`).join('')+`</div></div>`;
@@ -729,7 +753,7 @@ function savePhotos(ps){
     if(svjob!=job)return;
     const files=got.filter(Boolean);miss+=part.length-files.length;
     if(!files.length){svoff();toast('抓不到照片，請檢查網路後再按一次');return}
-    const label=all==1?'好了，按這裡儲存':all<=N?`儲存 ${files.length} 張到照片`:`儲存第 ${at+1}–${at+part.length} 張（共 ${all} 張）`;
+    const label=all==1?'好了，按這裡儲存':all<=N?`儲存 ${files.length} 張到相簿`:`儲存第 ${at+1}–${at+part.length} 張（共 ${all} 張）`;
     const go=async()=>{
       $('svb').disabled=true;
       try{await navigator.share({files})}
@@ -914,7 +938,7 @@ addEventListener('mousemove',e=>{if(md){tx=md.tx+e.clientX-md.x;ty=md.ty+e.clien
 S.addEventListener('scroll',()=>{if(sc==1&&im&&img()!==im)pick()});
 window.lbReset=()=>{if(im){im.style.transform='';}im=null;sc=1;tx=ty=0;S.style.overflowX=''}}
 $('svx').onclick=svoff;
-if(touch&&canFiles())$('lbd').textContent='存到照片';
+if(touch&&canFiles())$('lbd').textContent='存到相簿';
 $('lbd').onclick=()=>{const p=ctx[cur()];if(!p)return;if(touch&&canFiles())savePhotos([p]);else if(iabShow())toast('這裡存不了：請點右上角「⋯」→「在外部瀏覽器開啟」，再存一次');else location.href=DL(p.id)};
 $('vod').onclick=()=>{const v=vlist[vcur()];if(!v)return;if(vsave(v)){saveVideo(v);return}if(touch)toast('影片會存到「檔案」App，不會直接進相簿');location.href=DL(v.id)};
 
@@ -956,7 +980,7 @@ function openV(i){
   if(MP&&vlist.length>1){try{const n=+localStorage.getItem('ws_vhint')||0;if(n<3){localStorage.setItem('ws_vhint',n+1);void vh.offsetWidth;vh.classList.add('on')}}catch(e){}}
 }
 const vcur=()=>Math.round($('vstrip').scrollTop/$('vstrip').clientHeight);
-const vlab=k=>{const v=vlist[k];if(v)$('vod').textContent=vsave(v)?'存到照片':'下載原檔'};
+const vlab=k=>{const v=vlist[k];if(v)$('vod').textContent=vsave(v)?'存到相簿':'下載原檔'};
 // keep＝要留著繼續播的那一支；播放器載好後把後面的封面圖和播放鍵藏起來
 function stopV(keep){$('vstrip').querySelectorAll('.vf').forEach(f=>{const s=f.closest('.vs');if(keep!=null&&+s.dataset.k==keep)return;s.classList.remove('pl');f.remove()});
   if(!$('vstrip').querySelector('.vf')){$('vo').classList.remove('playing','ctl');vctl()}}
