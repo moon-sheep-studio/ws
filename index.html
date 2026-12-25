@@ -524,23 +524,33 @@ const ym=d=>{const[y,m]=d.split('.');return m=='00'?y+' 其他':`${y}年${+m}月
 const dayLabel=p=>{const[y,m,d]=p.d.split('.');if(d=='00')return p.l||'其他';const w=new Date(+y,+m-1,+d).getDay();return `${+m}月${+d}日 週${WK[w]}`};
 const full=p=>{const[y,m,d]=p.d.split('.');return d=='00'?`${ym(p.d)} · ${p.l||''}`:`${y}年${+m}月${+d}日`};
 
-const SNG={a:null,on:false,held:false,ready:'',p:null,pv:'',url:''};
+const SNG={a:null,on:false,held:false,ready:'',p:null,pv:'',url:'',vol:1,off:false,auto:false};
+function sngEl(){if(!SNG.a){SNG.a=new Audio();SNG.a.loop=true;try{SNG.a.volume=SNG.vol}catch(e){}}return SNG.a}
+function sngFade(){const a=SNG.a;clearInterval(SNG.fi);try{a.volume=0}catch(e){return}let k=0;SNG.fi=setInterval(()=>{k++;try{a.volume=Math.min(SNG.vol,SNG.vol*k/15)}catch(e){}if(k>=15)clearInterval(SNG.fi)},100)}
 const SIL='data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQAAAAA=';
 function sngUI(){const b=$('qsng');b.classList.toggle('on',SNG.on);b.lastElementChild.textContent=SNG.on?'暫停歌聲':'播放歌聲';b.setAttribute('aria-pressed',SNG.on)}
 function sngLoad(){const v=DATA.song;if(SNG.p&&SNG.pv===v)return SNG.p;SNG.pv=v;
   return SNG.p=fetch(API+'?k='+KEY+'&song=1').then(r=>r.json()).then(j=>{if(!j.a)throw 0;const s=atob(j.a),u=new Uint8Array(s.length);for(let i=0;i<s.length;i++)u[i]=s.charCodeAt(i);
     if(SNG.url)URL.revokeObjectURL(SNG.url);return SNG.url=URL.createObjectURL(new Blob([u],{type:j.m||'audio/mpeg'}))}).catch(e=>{SNG.p=null;throw e})}
 function sngStop(){SNG.on=false;if(SNG.a)SNG.a.pause();sngUI()}
-async function sngPlay(){const a=SNG.a||(SNG.a=new Audio());a.loop=true;SNG.on=true;sngUI();const v=DATA.song;
+async function sngPlay(){const a=sngEl();SNG.on=true;sngUI();const v=DATA.song;
   try{if(SNG.ready!==v){a.src=SIL;a.play().catch(()=>{});const u=await sngLoad();if(!SNG.on||DATA.song!==v)return;a.src=u;SNG.ready=v}}
   catch(e){SNG.on=false;a.pause();sngUI();toast('歌聲暫時讀不到，等一下再試試');return}
-  try{await a.play()}catch(e){if(!SNG.on)return;SNG.on=false;sngUI();if(e&&e.name=='NotAllowedError')toast('再點一次「播放歌聲」就會開始')}}
+  try{sngFade();await a.play()}catch(e){if(!SNG.on)return;SNG.on=false;sngUI();if(e&&e.name=='NotAllowedError')toast('再點一次「播放歌聲」就會開始')}}
+// 電腦版：音檔一抓到就試著播；瀏覽器不准的話，等她第一次點頁面或按鍵再開始。按過「暫停歌聲」這次瀏覽就不再自動播
+async function sngAuto(){const v=DATA.song;let u;try{u=await sngLoad()}catch(e){return}
+  if(SNG.on||SNG.off||DATA.song!==v)return;if($('vo').classList.contains('playing')){SNG.held=true;return}
+  const a=sngEl();if(SNG.ready!==v){a.src=u;SNG.ready=v}
+  try{sngFade();await a.play();if(SNG.off||DATA.song!==v){a.pause();return}SNG.on=true;sngUI()}
+  catch(e){const go=ev=>{if(ev.type=='keydown'&&(ev.metaKey||ev.ctrlKey||ev.altKey||/^(Shift|Control|Alt|Meta|Tab|Escape)$/.test(ev.key)))return;end();const t=ev.target;if(t&&t.closest&&t.closest('#qsng,.ply'))return;if(!SNG.on&&!SNG.off&&DATA.song)sngPlay()},end=()=>{removeEventListener('click',go,true);removeEventListener('keydown',go,true)};
+    addEventListener('click',go,true);addEventListener('keydown',go,true)}}
 function sngSet(){const has=/^[\w-]{10,}$/.test(DATA.song||'');$('qsng').hidden=!has;$('qa').classList.toggle('q4',has);if(window.qaFit)qaFit();
   if(!has||(SNG.ready&&SNG.ready!==DATA.song)){SNG.held=false;if(SNG.on)sngStop()}
+  if(has&&!touch&&!SNG.auto){SNG.auto=true;try{SNG.off=sessionStorage.getItem('ws_song')=='off'}catch(e){}if(!SNG.off){sngAuto();return}}
   if(has&&!(navigator.connection&&navigator.connection.saveData))setTimeout(()=>{if(DATA.song)sngLoad().catch(()=>{})},4000)}
-$('qsng').onclick=()=>{SNG.held=false;SNG.on?sngStop():sngPlay()};
+$('qsng').onclick=()=>{SNG.held=false;SNG.off=SNG.on;try{sessionStorage.setItem('ws_song',SNG.on?'off':'on')}catch(e){}SNG.on?sngStop():sngPlay()};
 new MutationObserver(()=>{const pl=$('vo').classList.contains('playing');if(pl&&SNG.on){SNG.held=true;sngStop()}else if(!pl&&SNG.held){SNG.held=false;sngPlay()}}).observe($('vo'),{attributes:true,attributeFilter:['class']});
-document.addEventListener('visibilitychange',()=>{if(document.hidden){if(SNG.on){SNG.vh=true;sngStop()}}else if(SNG.vh){SNG.vh=false;if(!SNG.held)sngPlay()}});
+document.addEventListener('visibilitychange',()=>{if(!touch)return;if(document.hidden){if(SNG.on){SNG.vh=true;sngStop()}}else if(SNG.vh){SNG.vh=false;if(!SNG.held)sngPlay()}});
 function fail(t,m){$('boot').innerHTML=`<div><b>${esc(t)}</b>${esc(m)}</div>`}
 function load(){
   if(!KEY){fail('這個連結不完整','請跟月月羊要一次完整的連結');return}
