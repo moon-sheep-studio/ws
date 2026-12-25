@@ -643,7 +643,7 @@ function init(){
    // 給成員的話：內容從設定表來（D.msg），沒寫的成員維持原本兩行引言
    const M=String(DATA.msg||'').trim().split(/\n\s*\n/),LN=t=>t.split('\n').map(x=>`<i>${esc(x.trim())}</i>`).join('');if(M[0]){$('lth').innerHTML=LN(M[0]);LT.classList.add('fold');$('ltm').hidden=false;const ps=M.slice(1),w=ps.map(t=>t.split('\n').length+1),tot=w.reduce((x,y)=>x+y,0);let k=ps.length,acc=0,best=1e9;w.forEach((x,i)=>{acc+=x;const d=Math.abs(tot-2*acc);if(d<=best){best=d;k=i+1}});
     const SG=$('lt').querySelector('.sig');$('ltb').innerHTML=[ps.slice(0,k),ps.slice(k)].filter(g=>g.length).map(g=>`<div class="lc">${g.map(t=>`<p>${LN(t)}</p>`).join('')}</div>`).join('');($('ltb').lastChild||$('ltb')).appendChild(SG);
-    if(days[0]){$('ltd').hidden=false;$('ltd').textContent='Since '+days[0]}}ltFit()}
+    {const sm=JOIN?JOIN.slice(0,7).replace('-','.'):days[0]?days[0].slice(0,7):'';if(sm){$('ltd').hidden=false;$('ltd').textContent='Since '+sm}}}ltFit()}
   // 上次來之後新增
   const sk='ws_seen_'+KEY,seen=+localStorage.getItem(sk)||0,mx=Math.max(0,...P.map(p=>p.c||0),...V.map(v=>v.c||0));
   NP=seen?P.filter(p=>p.c>seen):[];NV=new Set(seen?V.filter(v=>v.c>seen):[]);PALL=null;if(vy=='new'&&!NV.size)vy='all';
