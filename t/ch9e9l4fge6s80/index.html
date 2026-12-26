@@ -470,6 +470,27 @@ p.sig{grid-column:2;grid-row:3;justify-self:end;padding:4px 0 10px}
 @media(max-width:799px){#qnewn{display:none}}
 @media(min-width:800px){#qnewb{display:none}#qnew i{border-color:var(--acc);color:var(--acc)}}
 #tlb{cursor:pointer}#tlt.demo{animation:tlpop .45s ease both}@keyframes tlpop{from{opacity:0;transform:translate(-50%,-80%)}}
+#tlf{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:10px}#tlf p.tlc{margin:0;min-width:0}
+#qmv{color:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}#qmv[hidden]{display:none}#qmv svg{fill:currentColor}
+@media(max-width:799px){
+#stats2{position:relative}
+/* 圓鈕中心對數字中心、字跟「篇貼文」同一行、右緣貼齊時間線 */
+#qmv{position:absolute;right:0;top:0;display:grid;justify-items:center}
+#qmv i{width:30px;height:30px;margin:-2.5px 0;border-radius:50%;border:1px solid color-mix(in srgb,currentColor 40%,transparent);display:grid;place-items:center}#qmv svg{width:14px;height:14px}
+#qmv span{margin:7px -.14em 0 0;font:500 11.5px/1.2 var(--disp);letter-spacing:.14em;white-space:nowrap}
+#qmv:after{content:'';position:absolute;inset:-8px -8px -2px}
+#qmv:active i{background:color-mix(in srgb,currentColor 12%,transparent)}
+/* 示範時日期改浮在時間線下面，才不會蓋住「篇貼文」和回憶放映 */
+#tlt.demo{top:49px;padding:6px 11px;transform:translate(-50%,0);animation-name:tlpop2}
+}
+@keyframes tlpop2{from{opacity:0;transform:translate(-50%,-20%)}}
+@media(max-width:345px){#qmv span{font-size:10.5px;line-height:13.8px;letter-spacing:0;margin-right:0}}
+@media(min-width:800px){
+#tlf{margin-top:13px}
+#qmv{flex:none;display:inline-flex;align-items:center;gap:5px;padding:6px 12px 6px 8px;border:1px solid color-mix(in srgb,currentColor 38%,transparent);border-radius:999px;font:500 12.5px/1.2 var(--disp);letter-spacing:.12em}
+#qmv i{display:grid}#qmv svg{width:13px;height:13px}
+#qmv:hover{background:color-mix(in srgb,currentColor 8%,transparent)}#qmv:active{background:color-mix(in srgb,currentColor 10%,transparent)}
+}
 </style>
 </head>
 <body>
@@ -486,8 +507,6 @@ p.sig{grid-column:2;grid-row:3;justify-self:end;padding:4px 0 10px}
     <a id="qdrv" hidden target="_blank" rel="noopener"><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7.5a2 2 0 0 1 2-2h4.2l2 2.3H19a2 2 0 0 1 2 2v7.7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg></i><span>雲端硬碟</span></a>
     <button id="qa2" type="button" hidden><i><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="4.5"/><path d="M12 8.5v7M8.5 12h7"/></svg></i><span>加主畫面</span></button>
     <button id="qbm" type="button" hidden><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7.5 4h9a1.5 1.5 0 0 1 1.5 1.5V20l-6-4.2L6 20V5.5A1.5 1.5 0 0 1 7.5 4z"/></svg></i><span>加入書籤</span></button>
-    <button id="qmv" type="button" hidden><i><svg class="fl" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6.2v11.6l9.6-5.8z"/></svg></i><span>回憶放映</span></button>
-    <button id="qnew" type="button" hidden title="上次來過之後新增的"><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 4.5l1.7 4.8 4.8 1.7-4.8 1.7L11 17.5l-1.7-4.8L4.500 11l4.800-1.700z"/><path d="M18.300 15.200v4.600M16 17.500h4.600"/></svg><b id="qnewb"></b></i><span>新增<em id="qnewn"></em></span></button>
   </nav>
   <div class="cvd carw"><div class="car" id="cvr"></div><button class="cnav l" id="cvl" aria-label="上一張">‹</button><button class="cnav r" id="cvn" aria-label="下一張">›</button></div>
   <div class="cdots" id="cdots" hidden></div>
@@ -501,7 +520,7 @@ p.sig{grid-column:2;grid-row:3;justify-self:end;padding:4px 0 10px}
 </header>
 
 <section class="pad letter wrap">
-  <div id="stats2"><div class="stats" id="s2n"></div><div class="tl" id="tl" hidden><div class="tlb" id="tlb" role="group" aria-label="時間線，點一條線可以跳到那一天"></div><div class="tly" id="tly"></div><button id="tlt" type="button" hidden></button><p class="tlc">每一條線，都是相遇的那一天</p></div></div>
+  <div id="stats2"><div class="stats" id="s2n"></div><button id="qmv" type="button" hidden><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6.200v11.600l9.600-5.800z"/></svg></i><span>回憶放映</span></button><div class="tl" id="tl" hidden><div class="tlb" id="tlb" role="group" aria-label="時間線，點一條線可以跳到那一天"></div><div class="tly" id="tly"></div><button id="tlt" type="button" hidden></button><div id="tlf"><p class="tlc">每一條線，都是相遇的那一天</p></div></div></div>
   <div class="lt" id="lt">
   <p class="ld" id="ltd" hidden></p>
   <p class="lead" id="lth"><i>從開始到現在</i><i>留下的照片和影片</i></p>
@@ -665,10 +684,10 @@ function cvGo(i){const n=SL.length;if(!n)return;i=(i+n)%n;cvLoad(i);cvLoad(i+1);
  B.onclick=()=>{const k=H.dataset.theme==='dark';if(k)delete H.dataset.theme;else H.dataset.theme='dark';try{localStorage.setItem('ws_theme',k?'light':'dark')}catch(e){}show()};show()}
 const DESK=matchMedia('(min-width:800px)');
 // 電腦版：引言、簽名、說明清單搬到名字旁邊排成三欄（名字｜引言＋簽名｜清單）；手機版搬回封面下面
-const NEWP=$('newp'),CT=NEWP.parentNode,LET=document.querySelector('.letter'),LT=$('lt'),ST2=$('stats2'),RCOL=$('rcol'),QA=$('qa');
+const NEWP=$('newp'),CT=NEWP.parentNode,LET=document.querySelector('.letter'),LT=$('lt'),ST2=$('stats2'),RCOL=$('rcol'),QA=$('qa'),QMV=$('qmv');
 function placeNew(){const d=DESK.matches;if(d===LET.classList.contains('mv'))return;LET.classList.toggle('mv',d);
-  if(d){$('stats').after(ST2);CT.appendChild(LT);CT.appendChild(RCOL);RCOL.appendChild(QA)}
-  else{LET.appendChild(ST2);LET.appendChild(LT);LET.appendChild(RCOL);$('cbar').after(QA)}}
+  if(d){$('stats').after(ST2);$('tlf').appendChild(QMV);CT.appendChild(LT);CT.appendChild(RCOL);RCOL.appendChild(QA)}
+  else{$('s2n').after(QMV);LET.appendChild(ST2);LET.appendChild(LT);LET.appendChild(RCOL);$('cbar').after(QA)}}
 placeNew();DESK.addEventListener('change',placeNew);
 const MID=matchMedia('(min-width:1180px) and (max-width:1499px)');function placeQA(){if(!DESK.matches)return;const t=MID.matches?CT:RCOL;if(QA.parentNode!==t)t.appendChild(QA);if(window.qaFit)qaFit()}placeQA();MID.addEventListener('change',placeQA);DESK.addEventListener('change',placeQA);
 function ltFit(){const b=$('ltb');if(!b.firstChild){RCOL.style.removeProperty('--lh');RCOL.style.removeProperty('--lth');return}const a=LT.getBoundingClientRect(),c=b.getBoundingClientRect();const hl=e=>{const s=getComputedStyle(e);return Math.max(0,(parseFloat(s.lineHeight)-parseFloat(s.fontSize))/2-1)||0},p=b.querySelector('p'),bot=Math.max(...[...b.children].map(x=>{const e=x.lastElementChild||x;return e.getBoundingClientRect().bottom-hl(e)}));RCOL.style.setProperty('--lh',Math.round((p?p.getBoundingClientRect().top+hl(p):c.top)-a.top)+'px');RCOL.style.setProperty('--lth',Math.round(bot-a.top)+'px');qaFit()}
@@ -752,8 +771,7 @@ function init(){
   const sk='ws_seen_'+KEY,seen=+localStorage.getItem(sk)||0,mx=Math.max(0,...P.map(p=>p.c||0),...V.map(v=>v.c||0));
   NP=seen?P.filter(p=>p.c>seen):[];NV=new Set(seen?V.filter(v=>v.c>seen):[]);PALL=null;if(vy=='new'&&!NV.size)vy='all';
   const np=NP.length,nv=NV.size;
-  $('newp').innerHTML='';$('qnew').hidden=!(np||nv);$('qnewb').textContent=np+nv>99?'99+':np+nv;
-  $('qnewn').textContent=' '+(np&&nv?np+' 張、'+nv+' 支':np?np+' 張照片':nv+' 支影片');$('qnew').onclick=showNew;qaN();placeNew();
+  $('newp').innerHTML='';placeNew();
   if(DATA.updated)$('upd').textContent='更新於 '+new Date(DATA.updated).toLocaleString('zh-TW',{timeZone:'Asia/Taipei',month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit',hour12:false});
   if(mx)setTimeout(()=>{try{localStorage.setItem(sk,mx)}catch(e){}},4000);
   const best=BEST;
@@ -767,7 +785,7 @@ function init(){
   $('car').onclick=e=>{if(Date.now()-($('car')._moved||0)<200)return;const b=e.target.closest('button');if(b)openLB(best,+b.dataset.i)};
   $('tabs').onclick=e=>{const b=e.target.closest('[data-t]');if(b)tab(b.dataset.t)};
   $('lv').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.zz)setZ(z+ +b.dataset.zz);else setZ(+b.dataset.l)};
-  $('vchips').innerHTML=['all',...(nv?['new']:[]),...YEARS].map(y=>`<button data-y="${y}" class="${y==vy?'on':''}">${y=='all'?'全部':y=='new'?'✨ 新增 '+nv:y}</button>`).join('');
+  $('vchips').innerHTML=['all',...YEARS].map(y=>`<button data-y="${y}" class="${y==vy?'on':''}">${y=='all'?'全部':y=='new'?'✨ 新增 '+nv:y}</button>`).join('');
   $('vchips').onclick=e=>{const b=e.target.closest('button');if(!b)return;vy=b.dataset.y;$('vchips').querySelectorAll('button').forEach(x=>x.classList.toggle('on',x==b));reels()};
   $('q').oninput=()=>reels();vsongs();
   fbar();lib();reels();
@@ -1145,13 +1163,16 @@ function tlShow(k){
   const W=$('tl').clientWidth,w=t.offsetWidth;t.style.left=Math.min(W-w/2,Math.max(w/2,TL.x[k]/100*W)).toFixed(1)+'px'}
 function tlStop(fin){if(TL.demo===2)return;if(TL.demo===1){clearTimeout(TL.dt);const b=$('tlb').children[TL.sw];if(b)b.classList.remove('on');TL.sw=-1}TL.demo=fin?2:0}
 function tlDemo(){
-  if(TL.demo||!TL.days.length||TL.cur>=0||document.querySelector('.ov.open'))return;let c=0;try{if(localStorage.getItem('ws_tlu'))return;c=+localStorage.getItem('ws_tld')||0;if(c>=5)return;localStorage.setItem('ws_tld',c+1)}catch(e){}
+  if(TL.demo||!TL.days.length||TL.cur>=0||document.querySelector('.ov.open'))return;let c=0;try{if(localStorage.getItem('ws_tlu'))return;c=+localStorage.getItem('ws_tld')||0;if(c>=5)return}catch(e){}
+  if(!tlSee()){tlWatch();return}   // 等的這 0.7 秒裡已經滑走了：不示範、不算次數，等它再進畫面
   TL.demo=1;const B=$('tlb').children,ps=new Set((PALL||P).map(p=>p.d));let tg=TL.days.length-1;for(let k=tg;k>=0;k--)if(ps.has(TL.days[k])){tg=k;break}
-  const end=()=>{if(TL.demo!==1)return;const b=B[TL.sw];if(b)b.classList.remove('on');TL.sw=-1;tlShow(tg);$('tlt').classList.add('demo');TL.dt=setTimeout(()=>{if(TL.demo===1){TL.demo=2;tlShow(-1)}},2800)};
+  const end=()=>{if(TL.demo!==1)return;const b=B[TL.sw];if(b)b.classList.remove('on');TL.sw=-1;tlShow(tg);$('tlt').classList.add('demo');TL.dt=setTimeout(()=>{if(TL.demo!==1)return;const ok=tlSee();if(ok){TL.demo=2;try{localStorage.setItem('ws_tld',c+1)}catch(e){}}tlShow(-1);if(!ok){TL.demo=0;tlWatch()}},2800)};   // 示範完時不在畫面裡＝她沒看到，不算，回來再示範
   if(matchMedia('(prefers-reduced-motion:reduce)').matches){end();return}
   const t0=performance.now(),D=1000,step=now=>{if(TL.demo!==1)return;const f=Math.min(1,(now-t0)/D),k=Math.round((1-Math.pow(1-f,3))*tg);
     if(k!==TL.sw){if(B[TL.sw])B[TL.sw].classList.remove('on');TL.sw=k;if(B[k])B[k].classList.add('on')}f<1?requestAnimationFrame(step):end()};requestAnimationFrame(step)}
-function tlWatch(){if(TL.io||TL.demo===2||!window.IntersectionObserver)return;TL.io=new IntersectionObserver(es=>{if(es.some(e=>e.isIntersecting)){TL.io.disconnect();TL.io=null;setTimeout(tlDemo,700)}},{threshold:.95,rootMargin:'0px 0px -22% 0px'});TL.io.observe($('tlb'))}
+// 看得到整條時間線才算：電腦只要整條在畫面裡；手機第一個畫面最底下常常剛好露出來，要離底部 22% 以上才算
+function tlSee(){const r=$('tlb').getBoundingClientRect();return r.height>0&&r.top>=70&&r.bottom<=(innerWidth<800?innerHeight*.78:innerHeight-10)}
+function tlWatch(){if(TL.io||TL.demo===2||!window.IntersectionObserver)return;TL.io=new IntersectionObserver(es=>{if(es.some(e=>e.isIntersecting)){TL.io.disconnect();TL.io=null;setTimeout(tlDemo,700)}},{threshold:.95,rootMargin:innerWidth<800?'-70px 0px -22% 0px':'-70px 0px -10px 0px'});TL.io.observe($('tlb'))}
 function tlPick(x){tlStop(1);const r=$('tlb').getBoundingClientRect(),f=(x-r.left)/r.width*100;let k=-1,b=1e9;TL.x.forEach((v,i)=>{const d=Math.abs(v-f);if(d<b){b=d;k=i}});if(k!==TL.cur)tlShow(k)}
 function tlGo(){
   const d=TL.days[TL.cur];if(!d)return;try{localStorage.setItem('ws_tlu','1')}catch(e){}const np=(PALL||P).some(p=>p.d==d);tlShow(-1);
