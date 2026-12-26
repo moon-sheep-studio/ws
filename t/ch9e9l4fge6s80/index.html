@@ -280,7 +280,7 @@ footer b{display:block;color:var(--ink);font-size:17px;margin-bottom:4px}
 .lnav{display:none;position:absolute;top:calc(50% - 24px);z-index:4;width:48px;height:48px;border-radius:50%;background:rgba(255,255,255,.16);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);color:#fff;font-size:28px;line-height:1}
 .lnav.l{left:16px}.lnav.r{right:16px}.lnav[disabled]{opacity:0;pointer-events:none}
 @media(hover:hover) and (pointer:fine){.lnav{display:grid;place-items:center}}
-.vs.pl .pst,.vs.pl .ply{visibility:hidden}.vs.ld .vf{opacity:0;pointer-events:none}.vs.ld .ply{pointer-events:none;animation:plp .7s ease-in-out infinite alternate}.vs.tp .vf{opacity:0}.vs.tp .ply,.vs.tp .pst{pointer-events:none}@keyframes plp{to{opacity:.3}}
+.vs.pl .pst,.vs.pl .ply{visibility:hidden}.vs.ld .vf{opacity:0;pointer-events:none}.vs.ld .ply{pointer-events:none;animation:plp .7s ease-in-out infinite alternate}@keyframes plp{to{opacity:.3}}.vs .vf video{position:absolute;left:0;top:0;width:100%;height:100%;object-fit:contain;background:#000}
 @media(orientation:landscape) and (max-height:520px){#vo.playing .vs .vf{top:0;bottom:0}#vo.playing .fb,#vo.playing .vnav,#vo.playing .info,#vo.playing .tl{display:none}#vo.playing .ob{background:none;pointer-events:none}#vo.playing #vox{pointer-events:auto;background:rgba(0,0,0,.45)}#vo.mp.playing .vnav{display:flex;top:10px;bottom:auto;right:10px}#vo.mp.playing .vct{background:rgba(0,0,0,.45)}}
 @media(min-width:800px){.letter.wrap{max-width:none;margin:0;padding-left:clamp(16px,4vw,64px)}}
 .cbar{padding-top:calc(max(10px,env(safe-area-inset-top)) + var(--iab,0px))}
@@ -1125,9 +1125,9 @@ function reels(){
 $('reels').onclick=e=>{const b=e.target.closest('.rt');if(b)openV(+b.dataset.i)};
 function vbg(k){for(let j=k-1;j<=k+1;j++){const s=$('vstrip').children[j],v=vlist[j];if(s&&v&&!s.dataset.b){s.dataset.b=1;s.firstElementChild.style.background=`url("${TH(v.p||v.id,v.p?361:360)}") center/contain no-repeat`}}}
 function openV(i){
-  $('vstrip').innerHTML=vlist.map((v,k)=>`<div class="vs" data-k="${k}"><img class="pst" src="${TH(v.p||v.id,BIG()+(v.p?1:0))}" loading="lazy" decoding="async" alt=""><button class="ply" aria-label="播放"></button><div class="info"><b>${esc(vt(v.t))}</b><span>${esc(vd(v.d))}${v.y&&v.y!='0000'?' · '+v.y:''}${v.s?' · '+dur(v.s):''} · 原檔 ${gb(v.mb)}</span></div></div>`).join('');
+  $('vstrip').innerHTML=vlist.map((v,k)=>`<div class="vs" data-k="${k}"><img class="pst" referrerpolicy="no-referrer" src="${TH(v.p||v.id,BIG()+(v.p?1:0))}" loading="lazy" decoding="async" alt=""><button class="ply" aria-label="播放"></button><div class="info"><b>${esc(vt(v.t))}</b><span>${esc(vd(v.d))}${v.y&&v.y!='0000'?' · '+v.y:''}${v.s?' · '+dur(v.s):''} · 原檔 ${gb(v.mb)}</span></div></div>`).join('');
   vbg(i);show('vo');requestAnimationFrame(()=>{$('vstrip').scrollTop=i*$('vstrip').clientHeight});vlab(i);
-  if(VAUTO||VTAP)vplay($('vstrip').children[i]);
+  if(VAUTO||(VNAT&&vlist[i]&&!vlist[i].nd))vplay($('vstrip').children[i]);
   // 手機沒有 ↑↓：前三次點開影片時提示可以上下滑
   const vh=$('vhint');vh.classList.remove('on');vh.onanimationend=()=>vh.classList.remove('on');
   if(MP&&vlist.length>1){try{const n=+localStorage.getItem('ws_vhint')||0;if(n<3){localStorage.setItem('ws_vhint',n+1);void vh.offsetWidth;vh.classList.add('on')}}catch(e){}}
@@ -1135,8 +1135,8 @@ function openV(i){
 const vcur=()=>Math.round($('vstrip').scrollTop/$('vstrip').clientHeight);
 const vlab=k=>{const v=vlist[k];if(v)$('vod').textContent=vsave(v)?'存到相簿':'下載原檔'};
 // keep＝要留著繼續播的那一支；播放器載好後把後面的封面圖和播放鍵藏起來
-function stopV(keep){$('vstrip').querySelectorAll('.vf').forEach(f=>{const s=f.closest('.vs');if(keep!=null&&+s.dataset.k==keep)return;if(VT&&VT.fr===f.firstElementChild)vtapOff();s.classList.remove('pl','ld','tp');const p=s.querySelector('.ply');if(p)p.style.cssText='';f.remove()});
-  if(!$('vstrip').querySelector('.vf')){$('vo').classList.remove('playing','ctl');vctl()}}
+function stopV(keep){$('vstrip').querySelectorAll('.vf').forEach(f=>{const s=f.closest('.vs');if(keep!=null&&+s.dataset.k==keep)return;const m=f.querySelector('video');if(m){m._off=1;try{m.pause();m.removeAttribute('src');m.load()}catch(e){}}s.classList.remove('pl','ld');f.remove()});
+  if(!$('vstrip').querySelector('.vf')){$('vo').classList.remove('playing','ctl');vctl();vref('no-referrer')}}
 // 手機版 Drive 播放器：框寬不到 560 時控制面板疊成三層、固定佔框底約 255 點高，播放時不會自己收。
 // 平常（乾淨）：框上下各加長 VC，面板落在影片畫面外，再用外層裁掉。點畫面是暫停／繼續。
 // 按「操作面板」：把播放器做成 VW 寬再整個縮回框裡，面板排成底部一條（暫停、進度、音量、全螢幕）。
@@ -1145,35 +1145,47 @@ function stopV(keep){$('vstrip').querySelectorAll('.vf').forEach(f=>{const s=f.c
 const MP=touch&&/iPhone|iPod|Android.+Mobile/.test(navigator.userAgent),VC=320,VW=560,VH=520,RM=264;
 // 點影片牆的格子就直接開始播。iPhone 的瀏覽器可能不准嵌入的播放器自己出聲，會變成黑底一顆播放鍵，所以先不開；網址加 &va=1 可以實測
 const VAUTO=!IOS||/[?&]va=1/.test(location.search);
-// iPhone 實測（2026-12-27）va=1 也不會自己播：改成先把播放器載好藏在封面底下，她按播放鍵那一下直接按在播放器上。網址加 &vt=0 可以關掉
-const VTAP=IOS&&!/[?&]vt=0/.test(location.search),VTW=8000,VTR=3000;let VT=null;
-// VTR：播放器的 load 事件比「真的可以按」早 1～3 秒（實測 Wi‑Fi 1.2/2.3～4.2 秒、4G 3.3/5.7 秒），太早按那一下會被吃掉，所以 load 後再等 VTR 毫秒才放行；這段時間播放鍵在閃、按不到播放器
-function vtapOff(){if(!VT)return;clearInterval(VT.iv);clearTimeout(VT.to);removeEventListener('blur',VT.b);VT=null}
-// 按進播放器的那一刻，外層收得到的只有「焦點跑進 iframe」：window blur 加輪詢 activeElement；都沒收到就 VTW 毫秒後照舊掀開
-function vtapOn(fr,done){vtapOff();if(document.activeElement===fr){try{fr.blur()}catch(e){}}
-  const hit=()=>{if(!VT||VT.fr!==fr)return;vtapOff();setTimeout(done,350)},chk=()=>{if(document.activeElement===fr)hit()},b=()=>setTimeout(chk,0);
-  VT={fr,b,iv:setInterval(chk,120),to:setTimeout(()=>{if(VT&&VT.fr===fr){vtapOff();done()}},VTW)};addEventListener('blur',b)}
+// 2026-12-27：雲端硬碟播放器對沒登入 Google 的觀眾有播放次數上限（官方沒寫次數和多久解除），碰到後全部影片都不能播。
+// 改成用影片元素經 Drive API 直接播（跟「存到相簿」同一條路），在點擊當下 play()，iPhone 也是點一下就播。
+// 播不了才退回雲端硬碟播放器。v.m＝網頁用的小檔（後台之後有給的話），沒有就播原檔。網址加 &vp=d 一律用雲端硬碟播放器
+const VNAT=!/[?&]vp=d/.test(location.search),VNS=4000,VNW=15000,VSRC=v=>`https://www.googleapis.com/drive/v3/files/${encodeURIComponent(v.m||v.id)}?alt=media&key=${GKEY}`;
+// 金鑰限定只能從這個網站用，請求要帶來源。整頁平常不送來源，只在影片開著的時候改成只送網域（不含 ?k=）
+function vref(p){let m=document.querySelector('meta[name="referrer"]');if(m&&m.content==p)return;if(m)m.remove();m=document.createElement('meta');m.name='referrer';m.content=p;document.head.appendChild(m)}
 if(MP)$('vo').classList.add('mp');
 function vfit(){const f=$('vstrip').querySelector('.vf');if(!f)return vctl();const fr=f.firstElementChild;f.style.cssText='';fr.style.cssText='';
   let room=false;
-  if(MP){
+  if(MP&&fr.tagName=='IFRAME'){
     const v=vlist[+f.closest('.vs').dataset.k]||{},W=f.offsetWidth,H=f.offsetHeight,T=f.offsetTop,ar=v.w>0&&v.h>0?v.w/v.h:9/16,pw=Math.round(Math.min(W,H*ar)),ph=Math.round(pw/ar);
     room=H-ph>=RM;
     if(room||$('vo').classList.contains('ctl')){const k=Math.min(1,W/VW,H/VH);fr.style.cssText=`width:${W/k}px;height:${H/k}px;transform:${k<1?`scale(${k})`:'none'}`}
     else{f.style.cssText=`left:${Math.round((W-pw)/2)}px;right:auto;width:${pw}px;top:${T+Math.round((H-ph)/2)}px;bottom:auto;height:${ph}px`;
       const q=Math.min(1,pw/360);fr.style.cssText=`top:${-VC*q}px;width:${pw/q}px;height:${ph/q+2*VC}px;transform:${q<1?`scale(${q})`:'none'}`}}
-  if(VTAP){const s=f.closest('.vs'),p=s.querySelector('.ply');if(p){p.style.top=f.offsetTop+'px';p.style.bottom=(s.clientHeight-f.offsetTop-f.offsetHeight)+'px';p.style.left=f.offsetLeft+'px';p.style.right=(s.clientWidth-f.offsetLeft-f.offsetWidth)+'px'}}
   vctl(room)}
-function vctl(room){const b=$('vctl');b.hidden=!MP||!!room||!$('vstrip').querySelector('.vf');b.textContent=$('vo').classList.contains('ctl')?'收起面板':'操作面板'}
+function vctl(room){const b=$('vctl');b.hidden=!MP||!!room||!$('vstrip').querySelector('.vf')||!!$('vstrip').querySelector('.vf video');b.textContent=$('vo').classList.contains('ctl')?'收起面板':'操作面板'}
 $('vctl').onclick=()=>{$('vo').classList.toggle('ctl');vfit()};
 addEventListener('resize',()=>requestAnimationFrame(vfit));
-function vplay(s){if(!s||s.querySelector('.vf'))return;stopV();const v=vlist[+s.dataset.k];if(!v)return;s.classList.add('ld');
+// 直接播：載入中封面和閃爍的播放鍵留著，開始播（或 VNS 毫秒後）才掀開；之後暫停、進度、全螢幕都用瀏覽器自己的控制列
+// 退回雲端硬碟播放器的情況：讀不到或不支援（error）、只有聲音沒有畫面（Chrome 遇到不支援的影像編碼會這樣）、VNW 毫秒連影片資訊都沒拿到
+function vnat(s,v){vref('origin');
+  s.insertAdjacentHTML('beforeend',`<div class="vf"><video playsinline webkit-playsinline controls preload="auto" poster="${TH(v.p||v.id,BIG()+(v.p?1:0))}"></video></div>`);
+  const f=s.lastElementChild,el=f.firstElementChild;let ok=false,dead=false;
+  const live=()=>!dead&&!el._off&&el.isConnected,
+    fb=()=>{if(!live())return;dead=true;clearTimeout(t1);clearTimeout(t2);v.nd=1;try{el.pause();el.removeAttribute('src');el.load()}catch(e){}f.remove();s.classList.remove('ld','pl');vplay(s,1)},
+    done=()=>{if(!live()||s.classList.contains('pl'))return;s.classList.remove('ld');s.classList.add('pl')},
+    chk=()=>{if(!live())return;if(!el.videoWidth)return fb();ok=true;clearTimeout(t2);done()};
+  el.addEventListener('loadeddata',()=>{if(live()&&!el.videoWidth)fb()});el.addEventListener('playing',chk);
+  el.addEventListener('error',()=>{if(!live())return;if(ok){stopV();toast('影片讀取中斷了，再按一次播放鍵')}else fb()});
+  const t1=setTimeout(done,VNS),t2=setTimeout(()=>{if(live()&&!ok&&el.readyState<1)fb()},VNW);
+  $('vo').classList.add('playing');el.src=VSRC(v);
+  const p=el.play();if(p&&p.catch)p.catch(e=>{if(e&&e.name=='NotAllowedError')done()});
+  vfit()}
+function vplay(s,drv){if(!s||s.querySelector('.vf'))return;stopV();const v=vlist[+s.dataset.k];if(!v)return;s.classList.add('ld');
+  if(VNAT&&!drv&&!v.nd)return vnat(s,v);
   s.insertAdjacentHTML('beforeend',`<div class="vf"><iframe src="${PV(v.id)}?autoplay=1" allow="autoplay; fullscreen" allowfullscreen referrerpolicy="no-referrer"></iframe></div>`);
-  const fr=s.lastElementChild.firstElementChild,done=()=>{if(!fr.isConnected||s.classList.contains('pl'))return;s.classList.remove('ld','tp');s.classList.add('pl')},
-    rdy=()=>{if(!fr.isConnected||!s.classList.contains('ld'))return;if(!VTAP)return done();s.classList.remove('ld');s.classList.add('tp');vtapOn(fr,done)};
-  $('vo').classList.add('playing');fr.addEventListener('load',()=>setTimeout(rdy,VTAP?VTR:1200),{once:true});setTimeout(rdy,VTAP?VTR+7000:6000);vfit()}
+  const fr=s.lastElementChild.firstElementChild,done=()=>{if(!fr.isConnected)return;s.classList.remove('ld');s.classList.add('pl')};
+  $('vo').classList.add('playing');fr.addEventListener('load',()=>setTimeout(done,1200),{once:true});setTimeout(done,6000);vfit()}
 $('vstrip').onclick=e=>{const b=e.target.closest('.ply');if(b)vplay(b.closest('.vs'))};
-$('vstrip').addEventListener('scroll',()=>{clearTimeout(stopV.t);stopV.t=setTimeout(()=>{const k=vcur();vlab(k);stopV(k);vbg(k);if(VTAP&&$('vo').classList.contains('open'))vplay($('vstrip').children[k])},150)});
+$('vstrip').addEventListener('scroll',()=>{clearTimeout(stopV.t);stopV.t=setTimeout(()=>{const k=vcur();vlab(k);stopV(k);vbg(k)},150)});
 $('vup').onclick=()=>{const s=$('vstrip');s.scrollTo({top:(vcur()-1)*s.clientHeight,behavior:'smooth'})};
 $('vdn').onclick=()=>{const s=$('vstrip');s.scrollTo({top:(vcur()+1)*s.clientHeight,behavior:'smooth'})};
 
