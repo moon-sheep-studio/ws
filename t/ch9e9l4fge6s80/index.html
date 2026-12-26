@@ -20,7 +20,8 @@
 <meta name="referrer" content="no-referrer">
 <script>try{if(localStorage.getItem("ws_theme")==="dark")document.documentElement.dataset.theme="dark"}catch(e){}
 var WS_API='https://script.google.com/macros/s/AKfycbzC9n8521kqkU4Lo6FRmDR2WJOqy9j8EcfSCw15wfwwvgdBQ_oFKACSsqeZynJhfgMWvg/exec';
-try{var WS_K=(new URLSearchParams(location.search).get('k')||'').replace(/[^A-Za-z0-9]/g,'');if(WS_K){window.WS_D=fetch(WS_API+'?k='+WS_K).then(function(r){return r.json()});WS_D.catch(function(){})}}catch(e){}</script>
+try{var WS_K=(new URLSearchParams(location.search).get('k')||'').replace(/[^A-Za-z0-9]/g,'');if(WS_K){window.WS_D=fetch(WS_API+'?k='+WS_K).then(function(r){return r.json()});WS_D.catch(function(){})}}catch(e){}
+try{window.WS_AP=WS_K&&!matchMedia('(pointer:coarse)').matches?new Promise(function(r){try{var a=new Audio('data:audio/wav;base64,UklGRkQDAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YSADAACAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgA==');a.play().then(function(){a.pause();r(true)},function(){r(false)})}catch(e){r(false)}}):Promise.resolve(null)}catch(e){window.WS_AP=Promise.resolve(null)}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&family=Noto+Serif+TC:wght@500;700;900&family=Playfair+Display:wght@500;600&family=Cormorant+Garamond:ital,wght@1,500&display=swap" rel="stylesheet">
@@ -492,8 +493,30 @@ p.sig{grid-column:2;grid-row:3;justify-self:end;padding:4px 0 10px}
 #qmv:hover{background:color-mix(in srgb,currentColor 8%,transparent)}#qmv:active{background:color-mix(in srgb,currentColor 10%,transparent)}
 }
 </style>
+<style>
+/* 電腦版進場畫面 */
+#gate{display:none}
+html.gate{overflow:hidden}
+html.gate #gate{display:grid;place-items:center;position:fixed;inset:0;z-index:100;background:var(--bg);color:var(--ink);cursor:pointer;transition:opacity .5s ease;-webkit-user-select:none;user-select:none}
+html.gate.gout #gate{opacity:0;pointer-events:none}
+.gin{display:flex;align-items:center;gap:clamp(40px,6vw,120px);padding:24px;animation:gin .8s ease both}
+@keyframes gin{from{opacity:0;transform:translateY(10px)}}
+.gph{flex:none;height:min(74vh,820px);aspect-ratio:9/16;border-radius:16px;overflow:hidden;background:var(--bg2);box-shadow:0 18px 50px rgba(0,0,0,.16)}
+.gph img{width:100%;height:100%;object-fit:cover;object-position:50% 20%}
+.gtx{display:grid;justify-items:start}
+#gtm{margin:0;font:italic 500 28px/1 var(--lat);letter-spacing:.05em;display:flex;align-items:center;gap:12px}
+#gtm:before{content:'';width:36px;height:1px;background:currentColor;opacity:.75}
+#gwho{margin:14px 0 0;font:900 clamp(72px,8.4vw,132px)/1 var(--disp);letter-spacing:.08em;white-space:nowrap}
+#ggo{margin-top:44px;display:inline-flex;align-items:center;gap:12px;padding:15px 34px 15px 26px;border-radius:999px;background:var(--ink);color:var(--bg);font:700 18px/1 var(--disp);letter-spacing:.3em;transition:transform .2s}
+#ggo svg{width:15px;height:15px;fill:currentColor}#gate:hover #ggo{transform:scale(1.04)}
+.gnt{margin:20px 0 0;font:500 14px/1.4 var(--disp);letter-spacing:.16em;opacity:.72}
+#gmute{margin-top:10px;font:500 13px/1.4 var(--disp);letter-spacing:.12em;opacity:.5;text-decoration:underline;text-underline-offset:4px}#gmute:hover{opacity:.85}
+@media(max-width:799px){.gin{flex-direction:column;gap:26px}.gph{height:46vh}.gtx{justify-items:center}#gwho{font-size:56px}#ggo{margin-top:26px}}
+@media(prefers-reduced-motion:reduce){.gin{animation:none}html.gate #gate{transition:none}}
+</style>
 </head>
 <body>
+<div id="gate" role="dialog" aria-label="進場畫面"><div class="gin"><div class="gph"><img id="gim" alt="" referrerpolicy="no-referrer"></div><div class="gtx"><p id="gtm">Wing Stars</p><h2 id="gwho"></h2><button id="ggo" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.2v13.600l11.200-6.800z"/></svg><span>進入</span></button><p class="gnt">♪ 進去會播妳唱的歌</p><button id="gmute" type="button">先不要聲音</button></div></div></div>
 
 <div class="boot" id="boot"><div><div class="spin"></div>載入中…</div></div>
 <div id="page" hidden>
@@ -657,7 +680,7 @@ function start(D){
   $('who').textContent=D.name;
   SL=cover?[cover,...BEST.filter(p=>p!==cover)]:[];coverShow();
   $('boot').hidden=true;$('page').hidden=false;iabFit();
-  init();
+  init();gateSet();
 }
 
 // 封面＝精選輪播：第一張是設定的封面，之後是其他精選；只預載目前和下一張
@@ -1153,7 +1176,7 @@ function tlShow(k){
   const W=$('tl').clientWidth,w=t.offsetWidth;t.style.left=Math.min(W-w/2,Math.max(w/2,TL.x[k]/100*W)).toFixed(1)+'px'}
 function tlStop(fin){if(TL.demo===2)return;if(TL.demo===1){clearTimeout(TL.dt);const b=$('tlb').children[TL.sw];if(b)b.classList.remove('on');TL.sw=-1}TL.demo=fin?2:0}
 function tlDemo(){
-  if(TL.demo||!TL.days.length||TL.cur>=0||document.querySelector('.ov.open'))return;let c=0;try{if(localStorage.getItem('ws_tlu'))return;c=+localStorage.getItem('ws_tld')||0;if(c>=5)return}catch(e){}
+  if(TL.demo||!TL.days.length||TL.cur>=0||GATE.on||document.querySelector('.ov.open'))return;let c=0;try{if(localStorage.getItem('ws_tlu'))return;c=+localStorage.getItem('ws_tld')||0;if(c>=5)return}catch(e){}
   if(!tlSee()){tlWatch();return}   // 等的這 0.7 秒裡已經滑走了：不示範、不算次數，等它再進畫面
   TL.demo=1;const B=$('tlb').children,ps=new Set((PALL||P).map(p=>p.d));let tg=TL.days.length-1;for(let k=tg;k>=0;k--)if(ps.has(TL.days[k])){tg=k;break}
   const end=()=>{if(TL.demo!==1)return;const b=B[TL.sw];if(b)b.classList.remove('on');TL.sw=-1;tlShow(tg);$('tlt').classList.add('demo');TL.dt=setTimeout(()=>{if(TL.demo!==1)return;const ok=tlSee();if(ok){TL.demo=2;try{localStorage.setItem('ws_tld',c+1)}catch(e){}}tlShow(-1);if(!ok){TL.demo=0;tlWatch()}},2800)};   // 示範完時不在畫面裡＝她沒看到，不算，回來再示範
@@ -1214,6 +1237,22 @@ $('qmv').onclick=mvOpen;$('mvx').onclick=()=>hide('mv');$('mvagain').onclick=e=>
 $('mv').addEventListener('click',e=>{if(e.target.closest('button')||$('mv').classList.contains('end'))return;const f=e.clientX/innerWidth;if(f<.28)mvGo(MV.i-1);else if(f>.72)mvGo(MV.i+1);else mvPause(!MV.paused)});
 addEventListener('keydown',e=>{if(!$('mv').classList.contains('open'))return;if(e.key=='Escape')hide('mv');else if(e.key=='ArrowRight')mvGo(MV.i+1);else if(e.key=='ArrowLeft')mvGo(MV.i-1);else if(e.key==' '){e.preventDefault();mvPause(!MV.paused)}});
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&MV.on)mvPause(true)});
+
+/* ---------- 電腦版進場畫面：瀏覽器准出聲就直接唱；不准就先出現這一頁，她點了才進去並開始唱 ---------- */
+const GATE={on:false,known:false,ok:false,auto:false};
+function gateOff(fast){if(!GATE.on)return;GATE.on=false;const H=document.documentElement,done=()=>{H.classList.remove('gate','gout');if(TL.days.length&&!TL.demo)tlWatch()};if(fast)done();else{H.classList.add('gout');setTimeout(done,520)}}
+function gateGo(song){if(!GATE.on)return;if(song&&DATA&&DATA.song&&!SNG.on){SNG.held=false;sngPlay()}gateOff()}
+// 資料到了（或知道瀏覽器准不准了）就決定：沒有歌、手機 → 不擋；准出聲 → 不擋、直接唱；不准 → 進場畫面
+function gateSet(){
+  if(!DATA||!window.WS_AP)return;const has=/^[\w-]{10,}$/.test(DATA.song||'');
+  if(touch||!has||!SL.length||GATE.auto||GATE.done){gateOff(1);return}
+  if(GATE.known&&GATE.ok){GATE.auto=true;gateOff(1);if(!SNG.on)sngPlay();return}
+  // 還不知道准不准的那幾毫秒也先蓋著（字是淡入的，看起來只是底色），免得頁面閃一下又被蓋住
+  $('gim').src=TH(SL[0].id,900);$('gwho').textContent=DATA.name;$('gtm').textContent=$('team').textContent;
+  if(!GATE.on){GATE.on=true;document.documentElement.classList.add('gate')}}
+if(window.WS_AP)WS_AP.then(ok=>{GATE.known=true;GATE.ok=ok===true;gateSet()});
+$('gate').addEventListener('click',e=>{GATE.done=true;gateGo(!e.target.closest('#gmute'))});
+addEventListener('keydown',e=>{if(!GATE.on)return;if(e.metaKey||e.ctrlKey||e.altKey||/^(Shift|Control|Alt|Meta|Tab|F\d+)$/.test(e.key))return;e.preventDefault();e.stopPropagation();GATE.done=true;gateGo(e.key!='Escape')},true);
 
 function tab(t){
   $('tabs').querySelectorAll('[data-t]').forEach(b=>b.classList.toggle('on',b.dataset.t==t));
