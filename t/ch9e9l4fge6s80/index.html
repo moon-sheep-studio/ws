@@ -1147,8 +1147,9 @@ const MP=touch&&/iPhone|iPod|Android.+Mobile/.test(navigator.userAgent),VC=320,V
 const VAUTO=!IOS||/[?&]va=1/.test(location.search);
 // 2026-12-27：雲端硬碟播放器對沒登入 Google 的觀眾有播放次數上限（官方沒寫次數和多久解除），碰到後全部影片都不能播。
 // 改成用影片元素經 Drive API 直接播（跟「存到相簿」同一條路），在點擊當下 play()，iPhone 也是點一下就播。
-// 播不了才退回雲端硬碟播放器。v.m＝網頁用的小檔（後台之後有給的話），沒有就播原檔。網址加 &vp=d 一律用雲端硬碟播放器
-const VNAT=!/[?&]vp=d/.test(location.search),VNS=4000,VNW=15000,VSRC=v=>`https://www.googleapis.com/drive/v3/files/${encodeURIComponent(v.m||v.id)}?alt=media&key=${GKEY}`;
+// 先播網頁用小檔（v.q，後台第 23 版起有轉好的才給；1080p H.264），沒有或播不了就播原檔，再不行才退回雲端硬碟播放器。
+// 網址加 &vp=d 一律用雲端硬碟播放器、&vp=o 一律播原檔
+const VNAT=!/[?&]vp=d/.test(location.search),VNS=4000,VNW=15000,VORI=/[?&]vp=o/.test(location.search),VSRC=id=>`https://www.googleapis.com/drive/v3/files/${encodeURIComponent(id)}?alt=media&key=${GKEY}`;
 // 金鑰限定只能從這個網站用，請求要帶來源。整頁平常不送來源，只在影片開著的時候改成只送網域（不含 ?k=）
 function vref(p){let m=document.querySelector('meta[name="referrer"]');if(m&&m.content==p)return;if(m)m.remove();m=document.createElement('meta');m.name='referrer';m.content=p;document.head.appendChild(m)}
 if(MP)$('vo').classList.add('mp');
@@ -1166,17 +1167,17 @@ $('vctl').onclick=()=>{$('vo').classList.toggle('ctl');vfit()};
 addEventListener('resize',()=>requestAnimationFrame(vfit));
 // 直接播：載入中封面和閃爍的播放鍵留著，開始播（或 VNS 毫秒後）才掀開；之後暫停、進度、全螢幕都用瀏覽器自己的控制列
 // 退回雲端硬碟播放器的情況：讀不到或不支援（error）、只有聲音沒有畫面（Chrome 遇到不支援的影像編碼會這樣）、VNW 毫秒連影片資訊都沒拿到
-function vnat(s,v){vref('origin');
+function vnat(s,v){vref('origin');const small=!!v.q&&!v.nq&&!VORI;
   s.insertAdjacentHTML('beforeend',`<div class="vf"><video playsinline webkit-playsinline controls preload="auto" poster="${TH(v.p||v.id,BIG()+(v.p?1:0))}"></video></div>`);
   const f=s.lastElementChild,el=f.firstElementChild;let ok=false,dead=false;
   const live=()=>!dead&&!el._off&&el.isConnected,
-    fb=()=>{if(!live())return;dead=true;clearTimeout(t1);clearTimeout(t2);v.nd=1;try{el.pause();el.removeAttribute('src');el.load()}catch(e){}f.remove();s.classList.remove('ld','pl');vplay(s,1)},
+    fb=()=>{if(!live())return;dead=true;clearTimeout(t1);clearTimeout(t2);if(small)v.nq=1;else v.nd=1;try{el.pause();el.removeAttribute('src');el.load()}catch(e){}f.remove();s.classList.remove('ld','pl');vplay(s,!small)},
     done=()=>{if(!live()||s.classList.contains('pl'))return;s.classList.remove('ld');s.classList.add('pl')},
     chk=()=>{if(!live())return;if(!el.videoWidth)return fb();ok=true;clearTimeout(t2);done()};
   el.addEventListener('loadeddata',()=>{if(live()&&!el.videoWidth)fb()});el.addEventListener('playing',chk);
   el.addEventListener('error',()=>{if(!live())return;if(ok){stopV();toast('影片讀取中斷了，再按一次播放鍵')}else fb()});
   const t1=setTimeout(done,VNS),t2=setTimeout(()=>{if(live()&&!ok&&el.readyState<1)fb()},VNW);
-  $('vo').classList.add('playing');el.src=VSRC(v);
+  $('vo').classList.add('playing');el.src=VSRC(small?v.q:v.id);
   const p=el.play();if(p&&p.catch)p.catch(e=>{if(e&&e.name=='NotAllowedError')done()});
   vfit()}
 function vplay(s,drv){if(!s||s.querySelector('.vf'))return;stopV();const v=vlist[+s.dataset.k];if(!v)return;s.classList.add('ld');
