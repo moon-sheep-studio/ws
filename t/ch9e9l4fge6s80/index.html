@@ -640,7 +640,7 @@ function load(){
   req.then(D=>{
     if(D.error){try{localStorage.removeItem(ck)}catch(e){}if(shown)location.reload();else fail('這個連結無效','請跟月月羊確認一下連結');return}
     try{localStorage.setItem(ck,JSON.stringify(D))}catch(e){}
-    const sig=x=>[x.photos.length,x.videos.length,x.cover,(x.best||[]).join(),x.folder||'',x.posts||0,x.msg||'',x.song||'',x.videos.reduce((h,v)=>{const t=v.d+v.t+(v.p||'');for(let i=0;i<t.length;i++)h=(h*31+t.charCodeAt(i))|0;return h},0),x.shoot?x.videos.map(v=>(v.sd||'').slice(2)).join('')+(x.xd||[]).join():'',Math.max(0,...x.photos.map(p=>p.c||0),...x.videos.map(v=>v.c||0)),x.photos.filter(p=>p.g!=null).map(p=>p.id.slice(-4)+p.g).join()].join('|');
+    const sig=x=>[x.photos.length,x.videos.length,x.cover,(x.best||[]).join(),x.folder||'',x.posts||0,x.msg||'',x.song||'',x.videos.reduce((h,v)=>{const t=v.d+v.t+(v.p||'');for(let i=0;i<t.length;i++)h=(h*31+t.charCodeAt(i))|0;return h},0),x.shoot?x.videos.map(v=>(v.sd||'').slice(2)).join('')+(x.xd||[]).join():'',Math.max(0,...x.photos.map(p=>p.c||0),...x.videos.map(v=>v.c||0)),x.photos.filter(p=>p.g!=null).map(p=>p.id.slice(-4)+p.g).join(),x.photos.filter(p=>p.m).map(p=>p.id.slice(-4)).join()].join('|');
     if(!shown||sig(D)!==sig(DATA))start(D);
     setTimeout(ping,4000);
   }).catch(()=>{if(!shown)fail('暫時讀不到資料','網路不穩或雲端忙碌，等一下再重新整理看看')});
@@ -1204,10 +1204,10 @@ function tlGo(){
 
 /* ---------- 回憶放映：每個有照片的日子一張，從最早到最近，配她的歌 ---------- */
 const MV={list:[],i:-1,t:null,on:false,paused:false,song:false,wl:null};
-// 那天有精選就用精選，不然挑直式的中間那張；超過 72 天就平均抽（精選一定留）
+// 那天有指定播哪張（m，後台依「看鏡頭優先」清單標的）就用那張，再來是精選，都沒有才挑直式的中間那張；超過 72 天就平均抽（精選一定留）
 function mvList(){
   const by=new Map();for(const p of (PALL||P)){if(p.g!=null||!/^\d{4}\.\d\d\.\d\d$/.test(p.d)||p.d.endsWith('00'))continue;const a=by.get(p.d);a?a.push(p):by.set(p.d,[p])}
-  let L=[...by].sort((a,b)=>a[0].localeCompare(b[0])).map(([d,ps])=>{const v=ps.filter(p=>p.r&&p.r<.9);return ps.find(p=>BEST.includes(p))||v[v.length>>1]||ps[ps.length>>1]});
+  let L=[...by].sort((a,b)=>a[0].localeCompare(b[0])).map(([d,ps])=>{const v=ps.filter(p=>p.r&&p.r<.9);return ps.find(p=>p.m)||ps.find(p=>BEST.includes(p))||v[v.length>>1]||ps[ps.length>>1]});
   const MAX=72;if(L.length>MAX){const pick=new Set(L.filter(p=>BEST.includes(p)));for(let k=0;k<MAX;k++)pick.add(L[Math.floor(k*L.length/MAX)]);L=L.filter(p=>pick.has(p))}
   return L}
 function mvOpen(){
