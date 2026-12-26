@@ -567,7 +567,7 @@ p.sig{grid-column:2;grid-row:3;justify-self:end;padding:4px 0 10px}
 <div class="lv" id="lv"><button data-zz="-1" aria-label="縮小">－</button><button data-l="0">年</button><button data-l="1">月</button><button data-l="2">日</button><button data-l="5">所有照片</button><button data-zz="1" aria-label="放大">＋</button></div>
 
 <div class="ov" id="lb"><div class="ob"><button class="ib" id="lbx" aria-label="關閉">‹</button><div class="tl" id="lbt"></div><span class="ib"></span></div><div class="strip" id="strip"></div><button class="lnav l" id="lbp" aria-label="上一張">‹</button><button class="lnav r" id="lbn" aria-label="下一張">›</button><div class="fb"><button class="dl" id="lbd">下載原檔</button></div></div>
-<div class="ov" id="vo"><div class="ob"><button class="ib" id="vox" aria-label="關閉">‹</button><div class="tl">影片</div><span class="ib"></span></div><div class="vstrip" id="vstrip"></div><div class="vhint" id="vhint"><i>︿</i>往上滑看下一支</div><div class="vnav"><button class="vct" id="vctl" hidden>操作面板</button><button id="vup" aria-label="上一支">↑</button><button id="vdn" aria-label="下一支">↓</button></div><div class="fb"><button class="dl" id="vod">下載原檔</button></div></div>
+<div class="ov" id="vo"><div class="ob"><button class="ib" id="vox" aria-label="關閉">‹</button><div class="tl">影片</div><span class="ib"></span></div><div class="vstrip" id="vstrip"></div><div class="vhint" id="vhint"><i>︿</i>往上滑看下一部</div><div class="vnav"><button class="vct" id="vctl" hidden>操作面板</button><button id="vup" aria-label="上一部">↑</button><button id="vdn" aria-label="下一部">↓</button></div><div class="fb"><button class="dl" id="vod">下載原檔</button></div></div>
 <div class="ov" id="mv"><div id="mvs"></div><div id="mvbar"><i></i></div><button id="mvx" type="button" aria-label="關閉">✕</button><div id="mvp" aria-hidden="true"><i></i><i></i></div><div id="mvc"><b id="mvd"></b><span id="mvl"></span><small id="mvn"></small></div><div id="mve"><p id="mveh"></p><p id="mves">— 月月羊🐑</p><div><button id="mvagain" type="button">再看一次</button><button id="mvback" type="button">回到頁面</button></div></div></div>
 <div class="sv" id="sv"><button id="svb"></button><button id="svx" aria-label="取消">✕</button></div>
 <div class="toast" id="toast"></div>
@@ -595,7 +595,7 @@ const ym=d=>{const[y,m]=d.split('.');return m=='00'?y+' 其他':`${y}年${+m}月
 const dayLabel=p=>{const[y,m,d]=p.d.split('.');if(d=='00')return p.l||'其他';const w=new Date(+y,+m-1,+d).getDay();return `${+m}月${+d}日 週${WK[w]}`};
 const full=p=>{const[y,m,d]=p.d.split('.');return d=='00'?`${ym(p.d)} · ${p.l||''}`:`${y}年${+m}月${+d}日`};
 
-const SNG={a:null,on:false,held:false,ready:'',p:null,pv:'',url:'',vol:1,off:false,auto:false};
+const SNG={a:null,on:false,held:false,ready:'',p:null,pv:'',url:'',vol:1};
 function sngEl(){if(!SNG.a){SNG.a=new Audio();SNG.a.loop=true;try{SNG.a.volume=SNG.vol}catch(e){}}return SNG.a}
 function sngFade(){const a=SNG.a;clearInterval(SNG.fi);try{a.volume=0}catch(e){return}let k=0;SNG.fi=setInterval(()=>{k++;try{a.volume=Math.min(SNG.vol,SNG.vol*k/15)}catch(e){}if(k>=15)clearInterval(SNG.fi)},100)}
 const SIL='data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQAAAAA=';
@@ -605,8 +605,8 @@ function sngPub(){return crypto.subtle.digest('SHA-256',new TextEncoder().encode
   .then(r=>{if(!r.ok)throw 0;return r.blob()}).then(b=>{if(b.size<1000)throw 0;return URL.createObjectURL(b)}).catch(()=>null)}
 // 網站空間沒有時的備援：跟後台要（歌聲檔在私人雲端硬碟，約 4 秒）
 function sngGas(){return fetch(API+'?k='+KEY+'&song=1').then(r=>r.json()).then(j=>{if(!j.a)throw 0;const s=atob(j.a),u=new Uint8Array(s.length);for(let i=0;i<s.length;i++)u[i]=s.charCodeAt(i);return URL.createObjectURL(new Blob([u],{type:j.m||'audio/mpeg'}))})}
-// 電腦版一開頁就先抓，不等索引回來
-function sngEarly(){let off=false;try{off=sessionStorage.getItem('ws_song')=='off'}catch(e){}if(!touch&&!off)SNG.early=sngPub()}
+// 電腦版一開頁就先抓好（只抓不播），按「播放歌聲」或「回憶放映」時馬上有聲音
+function sngEarly(){if(!touch)SNG.early=sngPub()}
 function sngLoad(){const v=DATA.song;if(SNG.p&&SNG.pv===v)return SNG.p;SNG.pv=v;const e=SNG.early||sngPub();SNG.early=null;
   return SNG.p=e.then(u=>u||sngGas()).then(u=>{if(SNG.url&&!(SNG.a&&SNG.a.src===SNG.url))URL.revokeObjectURL(SNG.url);return SNG.url=u}).catch(e=>{SNG.p=null;throw e})}
 function sngStop(){SNG.on=false;if(SNG.a)SNG.a.pause();sngUI()}
@@ -614,20 +614,10 @@ async function sngPlay(){const a=sngEl();SNG.on=true;sngUI();const v=DATA.song;
   try{if(SNG.ready!==v){a.src=SIL;a.play().catch(()=>{});const u=await sngLoad();if(!SNG.on||DATA.song!==v)return;a.src=u;SNG.ready=v}}
   catch(e){SNG.on=false;a.pause();sngUI();toast('歌聲暫時讀不到，等一下再試試');return}
   try{sngFade();await a.play()}catch(e){if(!SNG.on)return;SNG.on=false;sngUI();if(e&&e.name=='NotAllowedError')toast('再點一次「播放歌聲」就會開始')}}
-// 電腦版：音檔一抓到就試著播；瀏覽器不准的話，等她第一次點頁面或按鍵再開始。按過「暫停歌聲」這次瀏覽就不再自動播
-async function sngAuto(){const v=DATA.song;
-  const go=ev=>{if(ev.type=='keydown'&&(ev.metaKey||ev.ctrlKey||ev.altKey||/^(Shift|Control|Alt|Meta|Tab|Escape)$/.test(ev.key)))return;end();const t=ev.target;if(t&&t.closest){if(t.closest('#qsng'))return;if(t.closest('.ply')){SNG.held=!SNG.off;return}}if(!SNG.on&&!SNG.off&&DATA.song)sngPlay()},end=()=>{removeEventListener('click',go,true);removeEventListener('keydown',go,true)};
-  addEventListener('click',go,true);addEventListener('keydown',go,true);
-  let u;try{u=await sngLoad()}catch(e){end();return}
-  if(SNG.on||SNG.off||DATA.song!==v){end();return}if($('vo').classList.contains('playing')){SNG.held=true;end();return}
-  const a=sngEl();if(SNG.ready!==v){a.src=u;SNG.ready=v}
-  try{sngFade();await a.play();end();if(SNG.off||DATA.song!==v){a.pause();return}SNG.on=true;sngUI()}
-  catch(e){}}
 function sngSet(){const has=/^[\w-]{10,}$/.test(DATA.song||'');$('qsng').hidden=!has;qaN();
   if(!has||(SNG.ready&&SNG.ready!==DATA.song)){SNG.held=false;if(SNG.on)sngStop()}
-  if(has&&!touch&&!SNG.auto){SNG.auto=true;try{SNG.off=sessionStorage.getItem('ws_song')=='off'}catch(e){}if(!SNG.off){sngAuto();return}}
   if(has&&!(navigator.connection&&navigator.connection.saveData))setTimeout(()=>{if(DATA.song)sngLoad().catch(()=>{})},1500)}
-$('qsng').onclick=()=>{SNG.held=false;SNG.off=SNG.on;try{sessionStorage.setItem('ws_song',SNG.on?'off':'on')}catch(e){}SNG.on?sngStop():sngPlay()};
+$('qsng').onclick=()=>{SNG.held=false;SNG.on?sngStop():sngPlay()};
 new MutationObserver(()=>{const pl=$('vo').classList.contains('playing');if(pl&&SNG.on){SNG.held=true;sngStop()}else if(!pl&&SNG.held){SNG.held=false;sngPlay()}}).observe($('vo'),{attributes:true,attributeFilter:['class']});
 document.addEventListener('visibilitychange',()=>{if(!touch)return;if(document.hidden){if(SNG.on){SNG.vh=true;sngStop()}}else if(SNG.vh){SNG.vh=false;if(!SNG.held)sngPlay()}});
 function ping(){
@@ -741,7 +731,7 @@ function init(){
   // 成員加入梯次：1.0=2024-04-05、1.5=2024-06-22、2.0=2025-04-04
   const JOIN={'1.0':'2024-04-05','1.5':'2024-06-22','2.0':'2025-04-04'}[DATA.gen];
   const tw=new Date(Date.now()+8*3600e3).toISOString().slice(0,10);
-  const st=[[P.total,'張照片'],[V.length,'支影片']].filter(x=>x[0]);
+  const st=[[P.total,'張照片'],[V.length,'部影片']].filter(x=>x[0]);
   // 沒有影片（或照片）的成員：不顯示那個分頁、數字和說明
   if(!V.length){$('tabs').querySelector('[data-t=videos]').hidden=true;document.querySelectorAll('.how [data-n=v]').forEach(e=>e.remove())}
   if(!P.total){$('tabs').querySelector('[data-t=photos]').hidden=true;document.querySelectorAll('.how [data-n=p]').forEach(e=>e.remove());
@@ -1104,8 +1094,8 @@ function reels(){
   const tile=(v,i)=>{const ls=v.w>v.h,src=TH(v.p||v.id,v.p?361:360);
     return `<button class="rt${ls?' ls':''}" data-i="${i}" data-d="${v.d}" data-t="${esc(vt(v.t))}"${ls?` style="--pb:url(&quot;${src}&quot;)"`:''}><img src="${src}" loading="lazy" decoding="async" alt=""><span class="pl">${dur(v.s)}</span><span class="tt">${esc(vt(v.t))}</span></button>`};
   let h='';for(let i=0,j;i<vlist.length;i=j){const y=vlist[i].y;for(j=i;j<vlist.length&&vlist[j].y==y;)j++;
-    h+=`<h3 class="yh">${y=='0000'?'日期不明':y}<small>${j-i} 支</small></h3><div class="rg">${vlist.slice(i,j).map((v,k)=>tile(v,i+k)).join('')}</div>`}
-  $('reels').innerHTML=h||'<p class="note">找不到這支，換個字試試</p>';
+    h+=`<h3 class="yh">${y=='0000'?'日期不明':y}<small>${j-i} 部</small></h3><div class="rg">${vlist.slice(i,j).map((v,k)=>tile(v,i+k)).join('')}</div>`}
+  $('reels').innerHTML=h||'<p class="note">找不到這部，換個字試試</p>';
   $('reels').querySelectorAll('.rt img').forEach(im=>im.onerror=()=>{const b=im.closest('.rt'),t=b.dataset.t;b.classList.add('ty');b.style.background=`linear-gradient(160deg,hsl(${hue(t)} 70% 62%),hsl(${(hue(t)+20)%360} 60% 36%))`;im.remove();b.insertAdjacentHTML('beforeend',`<strong>${esc(t)}</strong>`)});
   rail();
 }
@@ -1159,7 +1149,7 @@ const TL={days:[],x:[],cur:-1,dn:false};
 function tlShow(k){
   const B=$('tlb').children,t=$('tlt');if(TL.cur>=0&&B[TL.cur])B[TL.cur].classList.remove('on');TL.cur=k;if(k<0||!B[k]){TL.cur=-1;t.hidden=true;return}
   $('tlt').classList.remove('demo');B[k].classList.add('on');const d=TL.days[k],np=(PALL||P).filter(p=>p.d==d).length,nv=V.filter(v=>v.d==d).length;
-  t.innerHTML=`<b>${d}</b>${[np&&np+' 張',nv&&nv+' 支'].filter(Boolean).join(' · ')||'生日 🎂'}${np||nv?'<s>›</s>':''}`;t.hidden=false;
+  t.innerHTML=`<b>${d}</b>${[np&&np+' 張',nv&&nv+' 部'].filter(Boolean).join(' · ')||'生日 🎂'}${np||nv?'<s>›</s>':''}`;t.hidden=false;
   const W=$('tl').clientWidth,w=t.offsetWidth;t.style.left=Math.min(W-w/2,Math.max(w/2,TL.x[k]/100*W)).toFixed(1)+'px'}
 function tlStop(fin){if(TL.demo===2)return;if(TL.demo===1){clearTimeout(TL.dt);const b=$('tlb').children[TL.sw];if(b)b.classList.remove('on');TL.sw=-1}TL.demo=fin?2:0}
 function tlDemo(){
@@ -1199,7 +1189,7 @@ function mvList(){
   return L}
 function mvOpen(){
   MV.list=mvList();if(MV.list.length<3)return;MV.paused=false;MV.on=true;$('mv').classList.remove('pz','end');$('mvs').innerHTML='';show('mv');
-  MV.song=false;if(DATA.song&&!SNG.on&&!SNG.off){MV.song=true;SNG.held=false;sngPlay()}       // 她按了才開始，所以手機也能出聲；這次瀏覽按過「暫停歌聲」就不自己放
+  MV.song=false;if(DATA.song&&!SNG.on){MV.song=true;SNG.held=false;if(SNG.a&&SNG.ready===DATA.song)try{SNG.a.currentTime=0}catch(e){}sngPlay()}       // 按了回憶放映就一定播她的歌（從頭唱），關掉放映就停；本來就在播的接著播
   try{if(navigator.wakeLock)navigator.wakeLock.request('screen').then(w=>{MV.wl=w;if(!MV.on)w.release()}).catch(()=>{})}catch(e){}
   mvGo(0)}
 function mvGo(i){
