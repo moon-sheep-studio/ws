@@ -430,6 +430,9 @@ p.sig{grid-column:2;grid-row:3;justify-self:end;padding:4px 0 10px}
 #vsongs{align-items:center;margin-top:-2px}#vsongs[hidden]{display:none}#vsongs i{flex:none;font-style:normal;font-size:12px;color:var(--mute);letter-spacing:.08em}
 #vsongs button{padding:5px 12px;font-size:13px;background:none;box-shadow:inset 0 0 0 1px var(--line)}#vsongs button small{color:var(--mute);margin-left:5px;font-size:11px}
 #vsongs button.on{background:var(--ink);color:var(--bg);box-shadow:none}#vsongs button.on small{color:inherit;opacity:.7}
+#pspec{align-items:center;padding-top:10px;margin-bottom:0}#pspec[hidden]{display:none}#pspec i{flex:none;font-style:normal;font-size:12px;color:var(--mute);letter-spacing:.08em}
+#pspec button{padding:5px 12px;font-size:13px;background:none;box-shadow:inset 0 0 0 1px var(--line)}#pspec button small{color:var(--mute);margin-left:5px;font-size:11px}
+#pspec button.on{background:var(--ink);color:var(--bg);box-shadow:none}#pspec button.on small{color:inherit;opacity:.7}
 .rt.hl{outline:3px solid var(--acc);outline-offset:-3px}
 /* 9 時間線 */
 #tl{position:relative}#tlb{touch-action:pan-y;cursor:pointer}#tlb:after{content:'';position:absolute;inset:-14px -4px -24px}#tly{pointer-events:none}
@@ -548,6 +551,7 @@ p.sig{grid-column:2;grid-row:3;justify-self:end;padding:4px 0 10px}
 </div>
 
 <section id="photos">
+  <div class="chips pad" id="pspec" hidden></div>
   <div class="fbar pad" id="fbar" hidden></div>
   <div id="lib"></div>
 </section>
@@ -586,7 +590,7 @@ const BIG=()=>Math.min(2400,Math.round(Math.max(innerWidth,innerHeight)*Math.min
 let BEST=[],YEARS=[],DATA=null,SL=[];
 const WK='日一二三四五六';
 const COLS={3:9,4:5,5:3,6:1};
-let P=[],A=[],V=[],z=5,vy='all',ctx=[],vlist=[],NP=[],NV=new Set(),PALL=null;
+let P=[],A=[],V=[],z=5,vy='all',ctx=[],vlist=[],NP=[],NV=new Set(),PALL=null,PF=null,PFz=5;
 // 搜尋用：不分大小寫、全半形，忽略空白標點，同音異體字當成同一個字
 const nz=s=>String(s).normalize('NFKC').toLowerCase().replace(/[\s\-_.,·・~!?'"()+&|/]/g,'').replace(/拚/g,'拼').replace(/做/g,'作').replace(/夥/g,'伙').replace(/臺/g,'台').replace(/裏/g,'裡');
 const toast=(m,keep)=>{const t=$('toast');t.textContent=m;t.style.display='block';clearTimeout(toast.h);if(!keep)toast.h=setTimeout(()=>t.style.display='none',2400+m.length*60)};
@@ -634,7 +638,7 @@ function load(){
   req.then(D=>{
     if(D.error){try{localStorage.removeItem(ck)}catch(e){}if(shown)location.reload();else fail('這個連結無效','請跟月月羊確認一下連結');return}
     try{localStorage.setItem(ck,JSON.stringify(D))}catch(e){}
-    const sig=x=>[x.photos.length,x.videos.length,x.cover,(x.best||[]).join(),x.folder||'',x.posts||0,x.msg||'',x.song||'',x.videos.reduce((h,v)=>{const t=v.d+v.t+(v.p||'');for(let i=0;i<t.length;i++)h=(h*31+t.charCodeAt(i))|0;return h},0),x.shoot?x.videos.map(v=>(v.sd||'').slice(2)).join('')+(x.xd||[]).join():'',Math.max(0,...x.photos.map(p=>p.c||0),...x.videos.map(v=>v.c||0))].join('|');
+    const sig=x=>[x.photos.length,x.videos.length,x.cover,(x.best||[]).join(),x.folder||'',x.posts||0,x.msg||'',x.song||'',x.videos.reduce((h,v)=>{const t=v.d+v.t+(v.p||'');for(let i=0;i<t.length;i++)h=(h*31+t.charCodeAt(i))|0;return h},0),x.shoot?x.videos.map(v=>(v.sd||'').slice(2)).join('')+(x.xd||[]).join():'',Math.max(0,...x.photos.map(p=>p.c||0),...x.videos.map(v=>v.c||0)),x.photos.filter(p=>p.g!=null).map(p=>p.id.slice(-4)+p.g).join()].join('|');
     if(!shown||sig(D)!==sig(DATA))start(D);
     setTimeout(ping,4000);
   }).catch(()=>{if(!shown)fail('暫時讀不到資料','網路不穩或雲端忙碌，等一下再重新整理看看')});
@@ -740,7 +744,7 @@ function init(){
   if(JOIN&&END)st.push([Math.round((Date.parse(END)-Date.parse(JOIN))/864e5)+1,'天']);
   $('stats').innerHTML=st.map(([n,l])=>`<div><b>${n.toLocaleString()}</b><span>${l}</span></div>`).join('');
   // 第二排數字＋時間線：都從現有清單算出來，不必另外維護
-  {const fd=d=>/^\d{4}\.\d\d\.\d\d$/.test(d||'')&&!d.endsWith('00'),by={};[...P.map(x=>x.d),...V.map(v=>DATA.shoot?v.sd:v.d),...(DATA.shoot&&DATA.xd||[])].filter(fd).forEach(d=>by[d]=(by[d]||0)+1);
+  {const fd=d=>/^\d{4}\.\d\d\.\d\d$/.test(d||'')&&!d.endsWith('00'),by={};[...P.filter(x=>x.g==null).map(x=>x.d),...V.map(v=>DATA.shoot?v.sd:v.d),...(DATA.shoot&&DATA.xd||[])].filter(fd).forEach(d=>by[d]=(by[d]||0)+1);
    const days=Object.keys(by).sort(),n=days.length,mn=Math.round(V.reduce((t,v)=>t+(v.s||0),0)/60),gb=Math.round(V.reduce((t,v)=>t+(v.mb||0),0)/1024);
    sngSet();
    if(/^[\w-]{10,}$/.test(DATA.folder||'')){const a=$('qdrv');a.href='https://drive.google.com/drive/folders/'+DATA.folder;a.hidden=false}
@@ -759,7 +763,7 @@ function init(){
     {const sm=JOIN?JOIN.slice(0,7).replace('-','.'):days[0]?days[0].slice(0,7):'';if(sm){$('ltd').hidden=false;$('ltd').textContent='Since '+sm}}}ltFit()}
   // 上次來之後新增
   const sk='ws_seen_'+KEY,seen=+localStorage.getItem(sk)||0,mx=Math.max(0,...P.map(p=>p.c||0),...V.map(v=>v.c||0));
-  NP=seen?P.filter(p=>p.c>seen):[];NV=new Set(seen?V.filter(v=>v.c>seen):[]);PALL=null;if(vy=='new'&&!NV.size)vy='all';
+  NP=seen?P.filter(p=>p.c>seen):[];NV=new Set(seen?V.filter(v=>v.c>seen):[]);PALL=null;PF=null;if(vy=='new'&&!NV.size)vy='all';
   const np=NP.length,nv=NV.size;
   $('newp').innerHTML='';placeNew();
   if(DATA.updated)$('upd').textContent='更新於 '+new Date(DATA.updated).toLocaleString('zh-TW',{timeZone:'Asia/Taipei',month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit',hour12:false});
@@ -778,17 +782,27 @@ function init(){
   $('vchips').innerHTML=['all',...YEARS].map(y=>`<button data-y="${y}" class="${y==vy?'on':''}">${y=='all'?'全部':y=='new'?'✨ 新增 '+nv:y}</button>`).join('');
   $('vchips').onclick=e=>{const b=e.target.closest('button');if(!b)return;vy=b.dataset.y;$('vchips').querySelectorAll('button').forEach(x=>x.classList.toggle('on',x==b));reels()};
   $('q').oninput=()=>reels();vsongs();
-  fbar();lib();reels();
+  pspec();fbar();lib();reels();
 }
 // 「上次之後新增」：照片牆只留新增的（可按「看全部照片」回來），影片切到「✨ 新增」
 function showNew(){
   const t=NP.length?'photos':'videos';
-  if(NP.length){PALL=PALL||P;P=NP;z=5}
+  if(NP.length){PALL=PALL||P;P=NP;z=5;PF=null}
   if(NV.size){vy='new';$('vchips').querySelectorAll('button').forEach(x=>x.classList.toggle('on',x.dataset.y=='new'))}
   $('photos').hidden=t!='photos';$('videos').hidden=t!='videos';fbar();lib();reels();tab(t);
   scrollTo(0,$(t).offsetTop-$('tabs').offsetHeight);
 }
-function fbar(){const b=$('fbar');b.hidden=!PALL;if(!PALL)return;
+// 照片分頁的「彩蛋」標籤：雲端資料夾「彩蛋」底下每個小資料夾一顆，點了只看那一類，再點一次回到全部
+function pspec(){
+  const el=$('pspec'),c=new Map();for(const p of (PALL||P))if(p.g!=null)c.set(p.g,(c.get(p.g)||0)+1);
+  el.hidden=!c.size;if(el.hidden){el.innerHTML='';return}
+  const L=[...c].filter(x=>x[0]).sort((a,b)=>b[1]-a[1]||a[0].localeCompare(b[0],'zh-Hant'));if(c.has(''))L.push(['',c.get('')]);
+  el.innerHTML='<i>彩蛋</i>'+L.map(([g,n])=>`<button data-g="${esc(g)}">${esc(g||(L.length>1?'其他':'全部'))}<small>${n}</small></button>`).join('');
+  el.onclick=e=>{const b=e.target.closest('button');if(!b)return;const g=b.dataset.g;
+    if(PALL&&PF===g){P=PALL;PALL=null;PF=null;z=PFz}
+    else{if(!PALL){PALL=P;PFz=z}PF=g;P=PALL.filter(p=>p.g===g);if(z<3)z=5}
+    fbar();lib();const y=$('photos').offsetTop-$('tabs').offsetHeight;if(scrollY>y)scrollTo(0,y)}}
+function fbar(){const b=$('fbar');if(!PALL)PF=null;$('pspec').querySelectorAll('button').forEach(x=>x.classList.toggle('on',PF!=null&&x.dataset.g===PF));b.hidden=!PALL||PF!=null;if(b.hidden)return;
   b.innerHTML=`<span>✨ 上次之後新增的 ${P.length} 張</span><button id="fall">看全部照片</button>`;
   $('fall').onclick=()=>{P=PALL;PALL=null;fbar();lib()}}
 function D_days(){return [...P.map(p=>p.d),...V.map(v=>v.d)].filter(d=>d.length==10&&!d.endsWith('00'))}
@@ -1183,7 +1197,7 @@ function tlGo(){
 const MV={list:[],i:-1,t:null,on:false,paused:false,song:false,wl:null};
 // 那天有精選就用精選，不然挑直式的中間那張；超過 72 天就平均抽（精選一定留）
 function mvList(){
-  const by=new Map();for(const p of (PALL||P)){if(!/^\d{4}\.\d\d\.\d\d$/.test(p.d)||p.d.endsWith('00'))continue;const a=by.get(p.d);a?a.push(p):by.set(p.d,[p])}
+  const by=new Map();for(const p of (PALL||P)){if(p.g!=null||!/^\d{4}\.\d\d\.\d\d$/.test(p.d)||p.d.endsWith('00'))continue;const a=by.get(p.d);a?a.push(p):by.set(p.d,[p])}
   let L=[...by].sort((a,b)=>a[0].localeCompare(b[0])).map(([d,ps])=>{const v=ps.filter(p=>p.r&&p.r<.9);return ps.find(p=>BEST.includes(p))||v[v.length>>1]||ps[ps.length>>1]});
   const MAX=72;if(L.length>MAX){const pick=new Set(L.filter(p=>BEST.includes(p)));for(let k=0;k<MAX;k++)pick.add(L[Math.floor(k*L.length/MAX)]);L=L.filter(p=>pick.has(p))}
   return L}
