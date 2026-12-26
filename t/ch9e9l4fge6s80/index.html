@@ -464,6 +464,12 @@ p.sig{grid-column:2;grid-row:3;justify-self:end;padding:4px 0 10px}
 #mves{margin:18px 0 34px;font:500 16px/1 var(--disp);letter-spacing:.1em;opacity:.85}
 #mve button{margin:0 6px;padding:10px 20px;border:1px solid rgba(255,255,255,.55);border-radius:999px;font:500 14px/1.2 var(--disp);letter-spacing:.14em;color:#fff}
 @media(min-width:800px){#mvd{font-size:32px}#mvl{font-size:16px}#mveh{font-size:38px}#mvc{left:40px;right:40px;bottom:34px}#mvx{right:22px}}
+#qa svg.fl{fill:currentColor;stroke:none}
+#qnew i{position:relative}#qnewn{font-style:normal}
+#qnewb{position:absolute;top:-5px;right:-7px;min-width:14px;height:14px;padding:0 3.5px;border-radius:7px;background:var(--acc);color:#fff;font:700 8.5px/14px system-ui,sans-serif;letter-spacing:0;text-shadow:none;text-align:center}
+@media(max-width:799px){#qnewn{display:none}}
+@media(min-width:800px){#qnewb{display:none}#qnew i{border-color:var(--acc);color:var(--acc)}}
+#tlb{cursor:pointer}#tlt.demo{animation:tlpop .45s ease both}@keyframes tlpop{from{opacity:0;transform:translate(-50%,-80%)}}
 </style>
 </head>
 <body>
@@ -480,6 +486,8 @@ p.sig{grid-column:2;grid-row:3;justify-self:end;padding:4px 0 10px}
     <a id="qdrv" hidden target="_blank" rel="noopener"><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7.5a2 2 0 0 1 2-2h4.2l2 2.3H19a2 2 0 0 1 2 2v7.7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg></i><span>雲端硬碟</span></a>
     <button id="qa2" type="button" hidden><i><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="4.5"/><path d="M12 8.5v7M8.5 12h7"/></svg></i><span>加主畫面</span></button>
     <button id="qbm" type="button" hidden><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7.5 4h9a1.5 1.5 0 0 1 1.5 1.5V20l-6-4.2L6 20V5.5A1.5 1.5 0 0 1 7.5 4z"/></svg></i><span>加入書籤</span></button>
+    <button id="qmv" type="button" hidden><i><svg class="fl" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6.2v11.6l9.6-5.8z"/></svg></i><span>回憶放映</span></button>
+    <button id="qnew" type="button" hidden title="上次來過之後新增的"><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 4.5l1.7 4.8 4.8 1.7-4.8 1.7L11 17.5l-1.7-4.8L4.500 11l4.800-1.700z"/><path d="M18.300 15.200v4.600M16 17.500h4.600"/></svg><b id="qnewb"></b></i><span>新增<em id="qnewn"></em></span></button>
   </nav>
   <div class="cvd carw"><div class="car" id="cvr"></div><button class="cnav l" id="cvl" aria-label="上一張">‹</button><button class="cnav r" id="cvn" aria-label="下一張">›</button></div>
   <div class="cdots" id="cdots" hidden></div>
@@ -493,7 +501,7 @@ p.sig{grid-column:2;grid-row:3;justify-self:end;padding:4px 0 10px}
 </header>
 
 <section class="pad letter wrap">
-  <div id="stats2"><div class="stats" id="s2n"></div><div class="tl" id="tl" hidden><div class="tlb" id="tlb"></div><div class="tly" id="tly"></div><button id="tlt" type="button" hidden></button><p class="tlc">每一條線，都是相遇的那一天<span id="tlh">點一條線，回到那一天</span></p></div><button id="mvgo" type="button" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l11-6.5z"/></svg>回憶放映<small id="mvgs" hidden>♪ 有歌聲</small></button></div>
+  <div id="stats2"><div class="stats" id="s2n"></div><div class="tl" id="tl" hidden><div class="tlb" id="tlb" role="group" aria-label="時間線，點一條線可以跳到那一天"></div><div class="tly" id="tly"></div><button id="tlt" type="button" hidden></button><p class="tlc">每一條線，都是相遇的那一天</p></div></div>
   <div class="lt" id="lt">
   <p class="ld" id="ltd" hidden></p>
   <p class="lead" id="lth"><i>從開始到現在</i><i>留下的照片和影片</i></p>
@@ -596,7 +604,7 @@ async function sngAuto(){const v=DATA.song;
   const a=sngEl();if(SNG.ready!==v){a.src=u;SNG.ready=v}
   try{sngFade();await a.play();end();if(SNG.off||DATA.song!==v){a.pause();return}SNG.on=true;sngUI()}
   catch(e){}}
-function sngSet(){const has=/^[\w-]{10,}$/.test(DATA.song||'');$('qsng').hidden=!has;$('qa').classList.toggle('q4',has);if(window.qaFit)qaFit();
+function sngSet(){const has=/^[\w-]{10,}$/.test(DATA.song||'');$('qsng').hidden=!has;qaN();
   if(!has||(SNG.ready&&SNG.ready!==DATA.song)){SNG.held=false;if(SNG.on)sngStop()}
   if(has&&!touch&&!SNG.auto){SNG.auto=true;try{SNG.off=sessionStorage.getItem('ws_song')=='off'}catch(e){}if(!SNG.off){sngAuto();return}}
   if(has&&!(navigator.connection&&navigator.connection.saveData))setTimeout(()=>{if(DATA.song)sngLoad().catch(()=>{})},1500)}
@@ -664,6 +672,7 @@ function placeNew(){const d=DESK.matches;if(d===LET.classList.contains('mv'))ret
 placeNew();DESK.addEventListener('change',placeNew);
 const MID=matchMedia('(min-width:1180px) and (max-width:1499px)');function placeQA(){if(!DESK.matches)return;const t=MID.matches?CT:RCOL;if(QA.parentNode!==t)t.appendChild(QA);if(window.qaFit)qaFit()}placeQA();MID.addEventListener('change',placeQA);DESK.addEventListener('change',placeQA);
 function ltFit(){const b=$('ltb');if(!b.firstChild){RCOL.style.removeProperty('--lh');RCOL.style.removeProperty('--lth');return}const a=LT.getBoundingClientRect(),c=b.getBoundingClientRect();const hl=e=>{const s=getComputedStyle(e);return Math.max(0,(parseFloat(s.lineHeight)-parseFloat(s.fontSize))/2-1)||0},p=b.querySelector('p'),bot=Math.max(...[...b.children].map(x=>{const e=x.lastElementChild||x;return e.getBoundingClientRect().bottom-hl(e)}));RCOL.style.setProperty('--lh',Math.round((p?p.getBoundingClientRect().top+hl(p):c.top)-a.top)+'px');RCOL.style.setProperty('--lth',Math.round(bot-a.top)+'px');qaFit()}
+function qaN(){const q=$('qa');q.classList.toggle('q4',[...q.children].filter(x=>!x.hidden&&getComputedStyle(x).display!='none').length>3);if(window.qaFit)qaFit()}
 function qaFit(){const c2=$('ltb').children[1];QA.style.width=QA.parentNode===CT&&QA.classList.contains('q4')&&c2?Math.round(c2.getBoundingClientRect().width)+'px':''}
 addEventListener('resize',ltFit);if(window.ResizeObserver)new ResizeObserver(ltFit).observe(LT);if(document.fonts&&document.fonts.ready)document.fonts.ready.then(ltFit);
 $('ltm').onclick=()=>{const o=LT.classList.toggle('open'),B=$('ltm');B.firstElementChild.textContent=o?'收起':'閱讀更多';B.setAttribute('aria-expanded',o);if(!o){const y=LT.getBoundingClientRect().top;if(y<12)scrollTo(0,scrollY+y-16)}};
@@ -733,8 +742,8 @@ function init(){
    if(n>1){const T=s=>Date.UTC(+s.slice(0,4),s.slice(5,7)-1,+s.slice(8))/864e5,a=T(days[0]),sp=Math.max(1,T(days[n-1])-a),mx=Math.max(...Object.values(by));
     $('tlb').innerHTML=days.map(d=>`<i style="left:${((T(d)-a)/sp*100).toFixed(2)}%;height:${Math.round(30+70*Math.sqrt(by[d]/mx))}%"></i>`).join('');
     let ys='';for(let y=+days[0].slice(0,4);y<=+days[n-1].slice(0,4);y++){const x=Math.max(0,(Date.UTC(y,0,1)/864e5-a)/sp*100);ys+=`<span style="${x>90?'right:0':'left:'+x.toFixed(2)+'%'}">${y}</span>`}
-    $('tly').innerHTML=ys;$('tl').hidden=false;TL.days=days;TL.x=days.map(d=>(T(d)-a)/sp*100);TL.cur=-1;$('tlt').hidden=true}
-   $('mvgo').hidden=mvList().length<8;$('mvgs').hidden=!DATA.song;
+    $('tly').innerHTML=ys;$('tl').hidden=false;TL.days=days;TL.x=days.map(d=>(T(d)-a)/sp*100);tlStop();TL.cur=-1;$('tlt').hidden=true;tlWatch()}
+   $('qmv').hidden=mvList().length<8;qaN();
    // 給成員的話：內容從設定表來（D.msg），沒寫的成員維持原本兩行引言
    const M=String(DATA.msg||'').trim().split(/\n\s*\n/),LN=t=>t.split('\n').map(x=>`<i>${esc(x.trim())}</i>`).join('');if(M[0]){$('lth').innerHTML=LN(M[0]);LT.classList.add('fold');$('ltm').hidden=false;const ps=M.slice(1),w=ps.map(t=>t.split('\n').length+1),tot=w.reduce((x,y)=>x+y,0);let k=ps.length,acc=0,best=1e9;w.forEach((x,i)=>{acc+=x;const d=Math.abs(tot-2*acc);if(d<=best){best=d;k=i+1}});
     const SG=$('lt').querySelector('.sig');$('ltb').innerHTML=[ps.slice(0,k),ps.slice(k)].filter(g=>g.length).map(g=>`<div class="lc">${g.map(t=>`<p>${LN(t)}</p>`).join('')}</div>`).join('');($('ltb').lastChild||$('ltb')).appendChild(SG);
@@ -743,8 +752,8 @@ function init(){
   const sk='ws_seen_'+KEY,seen=+localStorage.getItem(sk)||0,mx=Math.max(0,...P.map(p=>p.c||0),...V.map(v=>v.c||0));
   NP=seen?P.filter(p=>p.c>seen):[];NV=new Set(seen?V.filter(v=>v.c>seen):[]);PALL=null;if(vy=='new'&&!NV.size)vy='all';
   const np=NP.length,nv=NV.size;
-  $('newp').innerHTML=np||nv?`<button class="newp" id="newb">✨ 上次之後新增 ${[np?np+' 張照片':'',nv?nv+' 支影片':''].filter(Boolean).join('、')}</button>`:'';
-  if($('newb'))$('newb').onclick=showNew;placeNew();
+  $('newp').innerHTML='';$('qnew').hidden=!(np||nv);$('qnewb').textContent=np+nv>99?'99+':np+nv;
+  $('qnewn').textContent=' '+(np&&nv?np+' 張、'+nv+' 支':np?np+' 張照片':nv+' 支影片');$('qnew').onclick=showNew;qaN();placeNew();
   if(DATA.updated)$('upd').textContent='更新於 '+new Date(DATA.updated).toLocaleString('zh-TW',{timeZone:'Asia/Taipei',month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit',hour12:false});
   if(mx)setTimeout(()=>{try{localStorage.setItem(sk,mx)}catch(e){}},4000);
   const best=BEST;
@@ -768,7 +777,7 @@ function showNew(){
   const t=NP.length?'photos':'videos';
   if(NP.length){PALL=PALL||P;P=NP;z=5}
   if(NV.size){vy='new';$('vchips').querySelectorAll('button').forEach(x=>x.classList.toggle('on',x.dataset.y=='new'))}
-  tab(t);fbar();lib();reels();
+  $('photos').hidden=t!='photos';$('videos').hidden=t!='videos';fbar();lib();reels();tab(t);
   scrollTo(0,$(t).offsetTop-$('tabs').offsetHeight);
 }
 function fbar(){const b=$('fbar');b.hidden=!PALL;if(!PALL)return;
@@ -1131,12 +1140,21 @@ $('vdn').onclick=()=>{const s=$('vstrip');s.scrollTo({top:(vcur()+1)*s.clientHei
 const TL={days:[],x:[],cur:-1,dn:false};
 function tlShow(k){
   const B=$('tlb').children,t=$('tlt');if(TL.cur>=0&&B[TL.cur])B[TL.cur].classList.remove('on');TL.cur=k;if(k<0||!B[k]){TL.cur=-1;t.hidden=true;return}
-  B[k].classList.add('on');const d=TL.days[k],np=(PALL||P).filter(p=>p.d==d).length,nv=V.filter(v=>v.d==d).length;
+  $('tlt').classList.remove('demo');B[k].classList.add('on');const d=TL.days[k],np=(PALL||P).filter(p=>p.d==d).length,nv=V.filter(v=>v.d==d).length;
   t.innerHTML=`<b>${d}</b>${[np&&np+' 張',nv&&nv+' 支'].filter(Boolean).join(' · ')||'生日 🎂'}${np||nv?'<s>›</s>':''}`;t.hidden=false;
   const W=$('tl').clientWidth,w=t.offsetWidth;t.style.left=Math.min(W-w/2,Math.max(w/2,TL.x[k]/100*W)).toFixed(1)+'px'}
-function tlPick(x){const r=$('tlb').getBoundingClientRect(),f=(x-r.left)/r.width*100;let k=-1,b=1e9;TL.x.forEach((v,i)=>{const d=Math.abs(v-f);if(d<b){b=d;k=i}});if(k!==TL.cur)tlShow(k)}
+function tlStop(fin){if(TL.demo===2)return;if(TL.demo===1){clearTimeout(TL.dt);const b=$('tlb').children[TL.sw];if(b)b.classList.remove('on');TL.sw=-1}TL.demo=fin?2:0}
+function tlDemo(){
+  if(TL.demo||!TL.days.length||TL.cur>=0||document.querySelector('.ov.open'))return;let c=0;try{if(localStorage.getItem('ws_tlu'))return;c=+localStorage.getItem('ws_tld')||0;if(c>=5)return;localStorage.setItem('ws_tld',c+1)}catch(e){}
+  TL.demo=1;const B=$('tlb').children,ps=new Set((PALL||P).map(p=>p.d));let tg=TL.days.length-1;for(let k=tg;k>=0;k--)if(ps.has(TL.days[k])){tg=k;break}
+  const end=()=>{if(TL.demo!==1)return;const b=B[TL.sw];if(b)b.classList.remove('on');TL.sw=-1;tlShow(tg);$('tlt').classList.add('demo');TL.dt=setTimeout(()=>{if(TL.demo===1){TL.demo=2;tlShow(-1)}},2800)};
+  if(matchMedia('(prefers-reduced-motion:reduce)').matches){end();return}
+  const t0=performance.now(),D=1000,step=now=>{if(TL.demo!==1)return;const f=Math.min(1,(now-t0)/D),k=Math.round((1-Math.pow(1-f,3))*tg);
+    if(k!==TL.sw){if(B[TL.sw])B[TL.sw].classList.remove('on');TL.sw=k;if(B[k])B[k].classList.add('on')}f<1?requestAnimationFrame(step):end()};requestAnimationFrame(step)}
+function tlWatch(){if(TL.io||TL.demo===2||!window.IntersectionObserver)return;TL.io=new IntersectionObserver(es=>{if(es.some(e=>e.isIntersecting)){TL.io.disconnect();TL.io=null;setTimeout(tlDemo,700)}},{threshold:.95,rootMargin:'0px 0px -22% 0px'});TL.io.observe($('tlb'))}
+function tlPick(x){tlStop(1);const r=$('tlb').getBoundingClientRect(),f=(x-r.left)/r.width*100;let k=-1,b=1e9;TL.x.forEach((v,i)=>{const d=Math.abs(v-f);if(d<b){b=d;k=i}});if(k!==TL.cur)tlShow(k)}
 function tlGo(){
-  const d=TL.days[TL.cur];if(!d)return;const np=(PALL||P).some(p=>p.d==d);tlShow(-1);
+  const d=TL.days[TL.cur];if(!d)return;try{localStorage.setItem('ws_tlu','1')}catch(e){}const np=(PALL||P).some(p=>p.d==d);tlShow(-1);
   if(np){if(PALL){P=PALL;PALL=null;fbar()}tab('photos');z=2;lib(d);const el=$('lib').querySelector(`.day[data-d="${d}"]`);if(el){el.classList.add('hl');setTimeout(()=>el.classList.remove('hl'),2200)}return}
   if(!V.some(v=>v.d==d))return;
   tab('videos');if(vy!='all'||$('q').value){vy='all';$('q').value='';$('vchips').querySelectorAll('button').forEach(x=>x.classList.toggle('on',x.dataset.y=='all'));reels()}
@@ -1148,7 +1166,7 @@ function tlGo(){
   B.addEventListener('pointercancel',()=>{TL.dn=false;tlShow(-1)});
   B.addEventListener('pointerleave',e=>{if(e.pointerType=='mouse')tlShow(-1)});
   $('tlt').onclick=tlGo;
-  document.addEventListener('pointerdown',e=>{if(TL.cur>=0&&!e.target.closest('#tl'))tlShow(-1)},true)}
+  document.addEventListener('pointerdown',e=>{if(TL.demo===1&&TL.cur>=0)TL.demo=2;if(TL.cur>=0&&!e.target.closest('#tl'))tlShow(-1)},true)}
 
 /* ---------- 回憶放映：每個有照片的日子一張，從最早到最近，配她的歌 ---------- */
 const MV={list:[],i:-1,t:null,on:false,paused:false,song:false,wl:null};
@@ -1181,7 +1199,7 @@ function mvEnd(){clearTimeout(MV.t);MV.i=MV.list.length;const M=String(DATA.msg|
   $('mveh').innerHTML=(M||'從開始到現在\n留下的照片和影片').split('\n').map(x=>`<i>${esc(x.trim())}</i>`).join('');$('mv').classList.remove('pz');$('mv').classList.add('end')}
 function mvStop(){MV.on=false;clearTimeout(MV.t);$('mvs').innerHTML='';$('mv').classList.remove('pz','end');if(MV.wl){try{MV.wl.release()}catch(e){}MV.wl=null}
   if(MV.song){MV.song=false;if(SNG.on)sngStop()}}
-$('mvgo').onclick=mvOpen;$('mvx').onclick=()=>hide('mv');$('mvagain').onclick=e=>{e.stopPropagation();mvGo(0)};$('mvback').onclick=e=>{e.stopPropagation();hide('mv')};
+$('qmv').onclick=mvOpen;$('mvx').onclick=()=>hide('mv');$('mvagain').onclick=e=>{e.stopPropagation();mvGo(0)};$('mvback').onclick=e=>{e.stopPropagation();hide('mv')};
 $('mv').addEventListener('click',e=>{if(e.target.closest('button')||$('mv').classList.contains('end'))return;const f=e.clientX/innerWidth;if(f<.28)mvGo(MV.i-1);else if(f>.72)mvGo(MV.i+1);else mvPause(!MV.paused)});
 addEventListener('keydown',e=>{if(!$('mv').classList.contains('open'))return;if(e.key=='Escape')hide('mv');else if(e.key=='ArrowRight')mvGo(MV.i+1);else if(e.key=='ArrowLeft')mvGo(MV.i-1);else if(e.key==' '){e.preventDefault();mvPause(!MV.paused)}});
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&MV.on)mvPause(true)});
