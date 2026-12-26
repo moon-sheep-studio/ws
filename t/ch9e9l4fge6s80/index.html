@@ -599,7 +599,7 @@ async function sngAuto(){const v=DATA.song;
 function sngSet(){const has=/^[\w-]{10,}$/.test(DATA.song||'');$('qsng').hidden=!has;$('qa').classList.toggle('q4',has);if(window.qaFit)qaFit();
   if(!has||(SNG.ready&&SNG.ready!==DATA.song)){SNG.held=false;if(SNG.on)sngStop()}
   if(has&&!touch&&!SNG.auto){SNG.auto=true;try{SNG.off=sessionStorage.getItem('ws_song')=='off'}catch(e){}if(!SNG.off){sngAuto();return}}
-  if(has&&!(navigator.connection&&navigator.connection.saveData))setTimeout(()=>{if(DATA.song)sngLoad().catch(()=>{})},4000)}
+  if(has&&!(navigator.connection&&navigator.connection.saveData))setTimeout(()=>{if(DATA.song)sngLoad().catch(()=>{})},1500)}
 $('qsng').onclick=()=>{SNG.held=false;SNG.off=SNG.on;try{sessionStorage.setItem('ws_song',SNG.on?'off':'on')}catch(e){}SNG.on?sngStop():sngPlay()};
 new MutationObserver(()=>{const pl=$('vo').classList.contains('playing');if(pl&&SNG.on){SNG.held=true;sngStop()}else if(!pl&&SNG.held){SNG.held=false;sngPlay()}}).observe($('vo'),{attributes:true,attributeFilter:['class']});
 document.addEventListener('visibilitychange',()=>{if(!touch)return;if(document.hidden){if(SNG.on){SNG.vh=true;sngStop()}}else if(SNG.vh){SNG.vh=false;if(!SNG.held)sngPlay()}});
@@ -1043,7 +1043,7 @@ const vd=d=>{const[y,m,dd]=d.split('.');return +m?(dd?`${+m}/${+dd}`:`${+m}月`)
 const CIR='①②③④⑤⑥⑦⑧⑨';
 // 顯示用標題：去掉檔名前的日期、「｜」後面的成員名單；(2) 顯示成 ②。搜尋仍比對完整標題
 const vt=t=>{
-  let s=String(t).replace(/^20\d{6}[-_ ]/,'').replace(/^(?:IMG|DSC|MVI)_?\d{3,5}[-_ ](?=\S)/i,''),n='';
+  let s=String(t).replace(/敢衝敢拚/g,'敢衝敢拼').replace(/^20\d{6}[-_ ]/,'').replace(/^(?:IMG|DSC|MVI)_?\d{3,5}[-_ ](?=\S)/i,''),n='';
   s=s.replace(/(?:\s*\(([1-9])\)|_([1-9]))$/,(m,a,b)=>{n=' '+CIR[(a||b)-1];return ''});
   const g=s.split(/[｜|]/).map(x=>x.trim()).filter(Boolean),me=DATA?DATA.name:'';
   let r=g[0]||'';
@@ -1145,7 +1145,7 @@ function tlGo(){
   B.addEventListener('pointerdown',e=>{TL.dn=true;tlPick(e.clientX)});
   B.addEventListener('pointermove',e=>{if(e.pointerType=='mouse'||TL.dn)tlPick(e.clientX)});
   B.addEventListener('pointerup',e=>{TL.dn=false;if(e.pointerType=='mouse')tlGo()});
-  B.addEventListener('pointercancel',()=>{TL.dn=false});
+  B.addEventListener('pointercancel',()=>{TL.dn=false;tlShow(-1)});
   B.addEventListener('pointerleave',e=>{if(e.pointerType=='mouse')tlShow(-1)});
   $('tlt').onclick=tlGo;
   document.addEventListener('pointerdown',e=>{if(TL.cur>=0&&!e.target.closest('#tl'))tlShow(-1)},true)}
