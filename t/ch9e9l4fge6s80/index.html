@@ -21,7 +21,7 @@
 <script>try{if(localStorage.getItem("ws_theme")==="dark")document.documentElement.dataset.theme="dark"}catch(e){}
 var WS_API='https://script.google.com/macros/s/AKfycbzC9n8521kqkU4Lo6FRmDR2WJOqy9j8EcfSCw15wfwwvgdBQ_oFKACSsqeZynJhfgMWvg/exec';
 try{var WS_K=(new URLSearchParams(location.search).get('k')||'').replace(/[^A-Za-z0-9]/g,'');if(WS_K){window.WS_D=fetch(WS_API+'?k='+WS_K).then(function(r){return r.json()});WS_D.catch(function(){})}}catch(e){}
-try{window.WS_AP=WS_K&&!matchMedia('(pointer:coarse)').matches?new Promise(function(r){try{var a=new Audio('data:audio/wav;base64,UklGRkQDAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YSADAACAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgA==');a.play().then(function(){a.pause();r(true)},function(){r(false)})}catch(e){r(false)}}):Promise.resolve(null)}catch(e){window.WS_AP=Promise.resolve(null)}</script>
+try{window.WS_AP=WS_K?new Promise(function(r){try{var a=new Audio('data:audio/wav;base64,UklGRkQDAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YSADAACAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgA==');a.play().then(function(){a.pause();r(true)},function(){r(false)})}catch(e){r(false)}}):Promise.resolve(null)}catch(e){window.WS_AP=Promise.resolve(null)}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&family=Noto+Serif+TC:wght@500;700;900&family=Playfair+Display:wght@500;600&family=Cormorant+Garamond:ital,wght@1,500&display=swap" rel="stylesheet">
@@ -494,7 +494,7 @@ p.sig{grid-column:2;grid-row:3;justify-self:end;padding:4px 0 10px}
 }
 </style>
 <style>
-/* 電腦版進場畫面 */
+/* 進場畫面 */
 #gate{display:none}
 html.gate{overflow:hidden}
 html.gate #gate{display:grid;place-items:center;position:fixed;inset:0;z-index:100;background:var(--bg);color:var(--ink);cursor:pointer;transition:opacity .5s ease;-webkit-user-select:none;user-select:none}
@@ -511,7 +511,10 @@ html.gate.gout #gate{opacity:0;pointer-events:none}
 #ggo svg{width:15px;height:15px;fill:currentColor}#gate:hover #ggo{transform:scale(1.04)}
 .gnt{margin:20px 0 0;font:500 14px/1.4 var(--disp);letter-spacing:.16em;opacity:.72}
 #gmute{margin-top:10px;font:500 13px/1.4 var(--disp);letter-spacing:.12em;opacity:.5;text-decoration:underline;text-underline-offset:4px}#gmute:hover{opacity:.85}
-@media(max-width:799px){.gin{flex-direction:column;gap:26px}.gph{height:46vh}.gtx{justify-items:center}#gwho{font-size:56px}#ggo{margin-top:26px}}
+html.gate #gate{touch-action:none;overscroll-behavior:contain;-webkit-tap-highlight-color:transparent}
+@media(max-width:799px){.gin{flex-direction:column;gap:clamp(14px,3.2vh,28px);padding:16px}.gph{height:min(48vh,480px);height:min(48dvh,480px);border-radius:14px}.gtx{justify-items:center}#gtm{font-size:21px}#gtm:before{width:28px}#gwho{margin-top:10px;font-size:clamp(44px,15vw,60px);margin-right:-.08em}#ggo{margin-top:clamp(16px,3vh,28px);padding:14px 32px 14px 24px;font-size:17px}.gnt{margin-top:16px;font-size:13px}#gmute{margin-top:2px;padding:10px 16px}}
+@media(max-height:560px) and (min-width:800px){.gph{height:78vh}#gwho{font-size:clamp(48px,7vw,80px)}#ggo{margin-top:22px}.gnt{margin-top:12px}}
+@media(max-height:480px) and (max-width:799px){.gin{flex-direction:row;gap:24px}.gph{height:78vh}.gtx{justify-items:start}}
 @media(prefers-reduced-motion:reduce){.gin{animation:none}html.gate #gate{transition:none}}
 </style>
 </head>
@@ -628,8 +631,8 @@ function sngPub(){return crypto.subtle.digest('SHA-256',new TextEncoder().encode
   .then(r=>{if(!r.ok)throw 0;return r.blob()}).then(b=>{if(b.size<1000)throw 0;return URL.createObjectURL(b)}).catch(()=>null)}
 // 網站空間沒有時的備援：跟後台要（歌聲檔在私人雲端硬碟，約 4 秒）
 function sngGas(){return fetch(API+'?k='+KEY+'&song=1').then(r=>r.json()).then(j=>{if(!j.a)throw 0;const s=atob(j.a),u=new Uint8Array(s.length);for(let i=0;i<s.length;i++)u[i]=s.charCodeAt(i);return URL.createObjectURL(new Blob([u],{type:j.m||'audio/mpeg'}))})}
-// 電腦版一開頁就先抓好（只抓不播），按「播放歌聲」或「回憶放映」時馬上有聲音
-function sngEarly(){if(!touch)SNG.early=sngPub()}
+// 一開頁就先抓好（只抓不播），點「進入」、按「播放歌聲」或「回憶放映」時馬上有聲音
+function sngEarly(){if(!(navigator.connection&&navigator.connection.saveData))SNG.early=sngPub()}
 function sngLoad(){const v=DATA.song;if(SNG.p&&SNG.pv===v)return SNG.p;SNG.pv=v;const e=SNG.early||sngPub();SNG.early=null;
   return SNG.p=e.then(u=>u||sngGas()).then(u=>{if(SNG.url&&!(SNG.a&&SNG.a.src===SNG.url))URL.revokeObjectURL(SNG.url);return SNG.url=u}).catch(e=>{SNG.p=null;throw e})}
 function sngStop(){SNG.on=false;if(SNG.a)SNG.a.pause();sngUI()}
@@ -1238,14 +1241,14 @@ $('mv').addEventListener('click',e=>{if(e.target.closest('button')||$('mv').clas
 addEventListener('keydown',e=>{if(!$('mv').classList.contains('open'))return;if(e.key=='Escape')hide('mv');else if(e.key=='ArrowRight')mvGo(MV.i+1);else if(e.key=='ArrowLeft')mvGo(MV.i-1);else if(e.key==' '){e.preventDefault();mvPause(!MV.paused)}});
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&MV.on)mvPause(true)});
 
-/* ---------- 電腦版進場畫面：瀏覽器准出聲就直接唱；不准就先出現這一頁，她點了才進去並開始唱 ---------- */
+/* ---------- 進場畫面（電腦、手機都有）：瀏覽器准出聲就直接唱；不准就先出現這一頁，她點了才進去並開始唱 ---------- */
 const GATE={on:false,known:false,ok:false,auto:false};
 function gateOff(fast){if(!GATE.on)return;GATE.on=false;const H=document.documentElement,done=()=>{H.classList.remove('gate','gout');if(TL.days.length&&!TL.demo)tlWatch()};if(fast)done();else{H.classList.add('gout');setTimeout(done,520)}}
 function gateGo(song){if(!GATE.on)return;if(song&&DATA&&DATA.song&&!SNG.on){SNG.held=false;sngPlay()}gateOff()}
-// 資料到了（或知道瀏覽器准不准了）就決定：沒有歌、手機 → 不擋；准出聲 → 不擋、直接唱；不准 → 進場畫面
+// 資料到了（或知道瀏覽器准不准了）就決定：沒有歌 → 不擋；准出聲 → 不擋、直接唱；不准（手機幾乎都是）→ 進場畫面
 function gateSet(){
   if(!DATA||!window.WS_AP)return;const has=/^[\w-]{10,}$/.test(DATA.song||'');
-  if(touch||!has||!SL.length||GATE.auto||GATE.done){gateOff(1);return}
+  if(!has||!SL.length||GATE.auto||GATE.done){gateOff(1);return}
   if(GATE.known&&GATE.ok){GATE.auto=true;gateOff(1);if(!SNG.on)sngPlay();return}
   // 還不知道准不准的那幾毫秒也先蓋著（字是淡入的，看起來只是底色），免得頁面閃一下又被蓋住
   $('gim').src=TH(SL[0].id,900);$('gwho').textContent=DATA.name;$('gtm').textContent=$('team').textContent;
