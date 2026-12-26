@@ -127,6 +127,7 @@ h2{font-size:24px;font-weight:700;margin:26px 0 12px;line-height:1.2}
 .all img{width:100%;aspect-ratio:9/16;object-fit:cover;object-position:50% 25%;background:var(--bg2)}
 .all.c1 img{aspect-ratio:auto}
 .all.c1{gap:12px}
+.jr{display:flex;gap:2px;margin-bottom:2px}.jr button{flex-basis:0;min-width:0}.jr img{width:100%;height:100%;object-fit:cover;background:var(--bg2)}
 .day{margin:0 0 22px}
 .day h3{font-size:17px;margin:0 0 8px;font-weight:700}
 .day h3 small{font-weight:400;color:var(--mute);font-size:14px;margin-left:6px}
@@ -808,12 +809,19 @@ function fbar(){const b=$('fbar');if(!PALL)PF=null;$('pspec').querySelectorAll('
 function D_days(){return [...P.map(p=>p.d),...V.map(v=>v.d)].filter(d=>d.length==10&&!d.endsWith('00'))}
 
 /* ---------- photo library ---------- */
+// 彩蛋標籤：每列等高、保留原比例、照順序排（一般照片牆會拿後面的直圖補空格，系列圖會被拆開）
+function rows(H){const W=$('lib').clientWidth||innerWidth,R=[];let a=[],t=0;
+  const end=()=>{if(a.length)R.push([a,t]);a=[];t=0};
+  P.forEach((p,i)=>{const r=p.w&&p.h?p.w/p.h:p.r||.67;if(a.length&&Math.abs(W/(t+r)-H)>Math.abs(W/t-H))end();a.push([p,i,r]);t+=r});end();
+  return R.map(([a,t])=>{const w=Math.min(100,t*H*1.35/W*100);return `<div class="jr" style="width:${w.toFixed(2)}%">`+a.map(([p,i,r])=>`<button data-i="${i}" data-d="${p.d}" style="flex-grow:${r.toFixed(4)};aspect-ratio:${r.toFixed(4)}"><img src="${TH(p.id,Math.min(1200,Math.max(360,Math.ceil(W*w/100*r/t*Math.min(2,devicePixelRatio||1)/200)*200)))}" loading="lazy" decoding="async" alt=""></button>`).join('')+'</div>'}).join('')}
 function lib(anchor){
   const L=$('lib');let h='';
   // 格子是直式 9:16；橫式照片橫跨兩格；比例差太多的（4:5、海報、全景）整張放進去，空白處用同一張照片的模糊放大填滿
   const fit=r=>{const sp=r&&r>.9?2:1,box=sp==2?1.125:.5625,off=r?Math.abs(Math.log(r/box)):0;return {sp,bf:off>.2}};
   const mk=(p,i)=>{const f=fit(p.r);return `<button data-i="${i}" data-d="${p.d}" class="${f.sp==2?'s2':''}${f.bf?' bf':''}" ${f.bf?`style="--bg:url(&quot;${TH(p.id,160)}&quot;)"`:''}><img src="${TH(p.id,wf()>1.6?400:360)}" loading="lazy" decoding="async" alt=""></button>`};
-  if(z>=3){
+  if(PF!=null&&z>=3&&z<6){
+    h=`<div class="when" id="when"></div>`+rows(innerWidth/Math.round(COLS[z]*wf())*1.6);
+  }else if(z>=3){
     const c=z==6?Math.max(1,Math.round(wf()-.4)):Math.round(COLS[z]*wf());
     h=`<div class="when" id="when"></div><div class="all ${z==6?'c1':''}" style="--c:${c}">${P.map((p,i)=>z==6?`<button data-i="${i}" data-d="${p.d}"><img src="${TH(p.id,BIG())}" loading="lazy" decoding="async" alt="" style="aspect-ratio:${p.w&&p.h?p.w+'/'+p.h:'2/3'}"></button>`:mk(p,i)).join('')}</div>`;
   }else if(z==2){
