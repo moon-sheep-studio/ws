@@ -18,7 +18,9 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png?v=2">
 <link rel="icon" type="image/svg+xml" sizes="any" href="icon.svg?v=3">
 <meta name="referrer" content="no-referrer">
-<script>try{if(localStorage.getItem("ws_theme")==="dark")document.documentElement.dataset.theme="dark"}catch(e){}</script>
+<script>try{if(localStorage.getItem("ws_theme")==="dark")document.documentElement.dataset.theme="dark"}catch(e){}
+var WS_API='https://script.google.com/macros/s/AKfycbzC9n8521kqkU4Lo6FRmDR2WJOqy9j8EcfSCw15wfwwvgdBQ_oFKACSsqeZynJhfgMWvg/exec';
+try{var WS_K=(new URLSearchParams(location.search).get('k')||'').replace(/[^A-Za-z0-9]/g,'');if(WS_K){window.WS_D=fetch(WS_API+'?k='+WS_K).then(function(r){return r.json()});WS_D.catch(function(){})}}catch(e){}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&family=Noto+Serif+TC:wght@500;700;900&family=Playfair+Display:wght@500;600&family=Cormorant+Garamond:ital,wght@1,500&display=swap" rel="stylesheet">
@@ -252,7 +254,7 @@ footer b{display:block;color:var(--ink);font-size:17px;margin-bottom:4px}
 .cnav.l{left:-10px}.cnav.r{right:-10px}
 @media(hover:hover) and (pointer:fine){.cnav{display:grid;place-items:center}.car{cursor:grab}.car.drag{cursor:grabbing;scroll-snap-type:none}.car.drag img{pointer-events:none}}
 .cnav[disabled]{opacity:0;pointer-events:none}
-.dld{float:right;font-size:13px;font-weight:500;color:var(--acc);padding:2px 0 2px 10px}
+.dld{float:right;font-size:13px;font-weight:500;color:var(--acc);padding:2px 0 2px 10px}@media(pointer:fine){.knob:before{inset:-13px -2px -13px -10px}}
 .sv{display:none;position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom) + 92px);z-index:99;gap:8px;align-items:center;max-width:92vw}
 .sv.on{display:flex}
 .sv button{height:48px;border-radius:24px;background:var(--acc);color:#fff;font-size:16px;font-weight:600;padding:0 22px;white-space:nowrap;box-shadow:0 4px 18px rgba(0,0,0,.35)}
@@ -276,7 +278,7 @@ footer b{display:block;color:var(--ink);font-size:17px;margin-bottom:4px}
 .lnav{display:none;position:absolute;top:calc(50% - 24px);z-index:4;width:48px;height:48px;border-radius:50%;background:rgba(255,255,255,.16);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);color:#fff;font-size:28px;line-height:1}
 .lnav.l{left:16px}.lnav.r{right:16px}.lnav[disabled]{opacity:0;pointer-events:none}
 @media(hover:hover) and (pointer:fine){.lnav{display:grid;place-items:center}}
-.vs.pl .pst,.vs.pl .ply{visibility:hidden}
+.vs.pl .pst,.vs.pl .ply{visibility:hidden}.vs.ld .vf{opacity:0;pointer-events:none}.vs.ld .ply{pointer-events:none;animation:plp .7s ease-in-out infinite alternate}@keyframes plp{to{opacity:.3}}
 @media(orientation:landscape) and (max-height:520px){#vo.playing .vs .vf{top:0;bottom:0}#vo.playing .fb,#vo.playing .vnav,#vo.playing .info,#vo.playing .tl{display:none}#vo.playing .ob{background:none;pointer-events:none}#vo.playing #vox{pointer-events:auto;background:rgba(0,0,0,.45)}#vo.mp.playing .vnav{display:flex;top:10px;bottom:auto;right:10px}#vo.mp.playing .vct{background:rgba(0,0,0,.45)}}
 @media(min-width:800px){.letter.wrap{max-width:none;margin:0;padding-left:clamp(16px,4vw,64px)}}
 .cbar{padding-top:calc(max(10px,env(safe-area-inset-top)) + var(--iab,0px))}
@@ -506,7 +508,7 @@ p.sig{grid-column:2;grid-row:3;justify-self:end;padding:4px 0 10px}
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 // ★ 部署 Apps Script 後，把網頁應用程式網址貼在這裡
-const API='https://script.google.com/macros/s/AKfycbzC9n8521kqkU4Lo6FRmDR2WJOqy9j8EcfSCw15wfwwvgdBQ_oFKACSsqeZynJhfgMWvg/exec';
+const API=WS_API;
 const KEY=(new URLSearchParams(location.search).get('k')||'').replace(/[^A-Za-z0-9]/g,'');
 const TH=(id,w)=>`https://lh3.googleusercontent.com/d/${encodeURIComponent(id)}=w${w}`;
 const DL=id=>`https://drive.usercontent.google.com/download?id=${encodeURIComponent(id)}&export=download&confirm=t`;
@@ -564,7 +566,8 @@ function load(){
   if(!KEY){fail('這個連結不完整','請跟月月羊要一次完整的連結');return}
   const ck='ws_d_'+KEY;let shown=false;sngEarly();
   try{const c=JSON.parse(localStorage.getItem(ck)||'null');if(c&&c.photos){start(c);shown=true}}catch(e){}
-  fetch(API+'?k='+KEY).then(r=>r.json()).then(D=>{
+  const req=window.WS_D||fetch(API+'?k='+KEY).then(r=>r.json());window.WS_D=null;
+  req.then(D=>{
     if(D.error){try{localStorage.removeItem(ck)}catch(e){}if(shown)location.reload();else fail('這個連結無效','請跟月月羊確認一下連結');return}
     try{localStorage.setItem(ck,JSON.stringify(D))}catch(e){}
     const sig=x=>[x.photos.length,x.videos.length,x.cover,(x.best||[]).join(),x.folder||'',x.posts||0,x.msg||'',x.song||'',x.videos.reduce((h,v)=>{const t=v.d+v.t+(v.p||'');for(let i=0;i<t.length;i++)h=(h*31+t.charCodeAt(i))|0;return h},0),x.shoot?x.videos.map(v=>(v.sd||'').slice(2)).join('')+(x.xd||[]).join():'',Math.max(0,...x.photos.map(p=>p.c||0),...x.videos.map(v=>v.c||0))].join('|');
@@ -933,8 +936,9 @@ function onScroll(){
 addEventListener('scroll',()=>{cancelAnimationFrame(onScroll.r);onScroll.r=requestAnimationFrame(onScroll)},{passive:true});
 let lastW=wf(),lastIW=innerWidth;addEventListener('resize',()=>{if(Math.abs(wf()-lastW)>.3){lastW=wf();lastIW=innerWidth;lib(topDate())}else if(innerWidth!==lastIW){lastIW=innerWidth;rail()}else onScroll()});
 const railDrag=e=>{const R=$('rail').getBoundingClientRect(),f=Math.min(1,Math.max(0,(e.clientY-R.top)/R.height)),L=RC();if(!L)return;scrollTo(0,L.offsetTop-120+f*(L.offsetHeight-innerHeight+200))};
-$('knob').addEventListener('pointerdown',e=>{e.preventDefault();$('knob').setPointerCapture(e.pointerId);$('rail').classList.add('act','drag');$('knob').onpointermove=railDrag});
-{const up=()=>{$('knob').onpointermove=null;$('rail').classList.remove('drag')};$('knob').addEventListener('pointerup',up);$('knob').addEventListener('pointercancel',up)}
+$('knob').addEventListener('pointerdown',e=>{railDrag.tap={x:e.clientX,y:e.clientY,t:Date.now()};e.preventDefault();$('knob').setPointerCapture(e.pointerId);$('rail').classList.add('act','drag');$('knob').onpointermove=railDrag});
+{const up=e=>{$('knob').onpointermove=null;$('rail').classList.remove('drag');const t=railDrag.tap;railDrag.tap=null;
+  if(e.type=='pointerup'&&t&&Date.now()-t.t<500&&Math.hypot(e.clientX-t.x,e.clientY-t.y)<10){const b=document.elementsFromPoint(e.clientX,e.clientY).map(x=>x.closest('.dld')).find(Boolean);if(b)b.click()}};$('knob').addEventListener('pointerup',up);$('knob').addEventListener('pointercancel',up)}
 
 /* lightbox */
 function openLB(list,i){
@@ -990,7 +994,7 @@ const vd=d=>{const[y,m,dd]=d.split('.');return +m?(dd?`${+m}/${+dd}`:`${+m}月`)
 const CIR='①②③④⑤⑥⑦⑧⑨';
 // 顯示用標題：去掉檔名前的日期、「｜」後面的成員名單；(2) 顯示成 ②。搜尋仍比對完整標題
 const vt=t=>{
-  let s=String(t).replace(/^20\d{6}[-_ ]/,''),n='';
+  let s=String(t).replace(/^20\d{6}[-_ ]/,'').replace(/^(?:IMG|DSC|MVI)_?\d{3,5}[-_ ](?=\S)/i,''),n='';
   s=s.replace(/(?:\s*\(([1-9])\)|_([1-9]))$/,(m,a,b)=>{n=' '+CIR[(a||b)-1];return ''});
   const g=s.split(/[｜|]/).map(x=>x.trim()).filter(Boolean),me=DATA?DATA.name:'';
   let r=g[0]||'';
@@ -1015,9 +1019,11 @@ function reels(){
   rail();
 }
 $('reels').onclick=e=>{const b=e.target.closest('.rt');if(b)openV(+b.dataset.i)};
+function vbg(k){for(let j=k-1;j<=k+1;j++){const s=$('vstrip').children[j],v=vlist[j];if(s&&v&&!s.dataset.b){s.dataset.b=1;s.firstElementChild.style.background=`url("${TH(v.p||v.id,v.p?361:360)}") center/contain no-repeat`}}}
 function openV(i){
   $('vstrip').innerHTML=vlist.map((v,k)=>`<div class="vs" data-k="${k}"><img class="pst" src="${TH(v.p||v.id,BIG()+(v.p?1:0))}" loading="lazy" decoding="async" alt=""><button class="ply" aria-label="播放"></button><div class="info"><b>${esc(vt(v.t))}</b><span>${esc(vd(v.d))}${v.y&&v.y!='0000'?' · '+v.y:''}${v.s?' · '+dur(v.s):''} · 原檔 ${gb(v.mb)}</span></div></div>`).join('');
-  show('vo');requestAnimationFrame(()=>{$('vstrip').scrollTop=i*$('vstrip').clientHeight});vlab(i);
+  vbg(i);show('vo');requestAnimationFrame(()=>{$('vstrip').scrollTop=i*$('vstrip').clientHeight});vlab(i);
+  if(VAUTO)vplay($('vstrip').children[i]);
   // 手機沒有 ↑↓：前三次點開影片時提示可以上下滑
   const vh=$('vhint');vh.classList.remove('on');vh.onanimationend=()=>vh.classList.remove('on');
   if(MP&&vlist.length>1){try{const n=+localStorage.getItem('ws_vhint')||0;if(n<3){localStorage.setItem('ws_vhint',n+1);void vh.offsetWidth;vh.classList.add('on')}}catch(e){}}
@@ -1025,7 +1031,7 @@ function openV(i){
 const vcur=()=>Math.round($('vstrip').scrollTop/$('vstrip').clientHeight);
 const vlab=k=>{const v=vlist[k];if(v)$('vod').textContent=vsave(v)?'存到相簿':'下載原檔'};
 // keep＝要留著繼續播的那一支；播放器載好後把後面的封面圖和播放鍵藏起來
-function stopV(keep){$('vstrip').querySelectorAll('.vf').forEach(f=>{const s=f.closest('.vs');if(keep!=null&&+s.dataset.k==keep)return;s.classList.remove('pl');f.remove()});
+function stopV(keep){$('vstrip').querySelectorAll('.vf').forEach(f=>{const s=f.closest('.vs');if(keep!=null&&+s.dataset.k==keep)return;s.classList.remove('pl','ld');f.remove()});
   if(!$('vstrip').querySelector('.vf')){$('vo').classList.remove('playing','ctl');vctl()}}
 // 手機版 Drive 播放器：框寬不到 560 時控制面板疊成三層、固定佔框底約 255 點高，播放時不會自己收。
 // 平常（乾淨）：框上下各加長 VC，面板落在影片畫面外，再用外層裁掉。點畫面是暫停／繼續。
@@ -1033,6 +1039,8 @@ function stopV(keep){$('vstrip').querySelectorAll('.vf').forEach(f=>{const s=f.c
 // 影片比可用高度矮很多（橫式影片）時直接用底部一條的排法，面板在影片下方，不用按。
 // （VC 用 320：264 時進度條還會露出一條細線；VH：手機橫拿時框高不到 520，面板也會疊成三層；乾淨模式框窄於 360 時畫面會被放大裁切）
 const MP=touch&&/iPhone|iPod|Android.+Mobile/.test(navigator.userAgent),VC=320,VW=560,VH=520,RM=264;
+// 點影片牆的格子就直接開始播。iPhone 的瀏覽器可能不准嵌入的播放器自己出聲，會變成黑底一顆播放鍵，所以先不開；網址加 &va=1 可以實測
+const VAUTO=!IOS||/[?&]va=1/.test(location.search);
 if(MP)$('vo').classList.add('mp');
 function vfit(){const f=$('vstrip').querySelector('.vf');if(!f)return vctl();const fr=f.firstElementChild;f.style.cssText='';fr.style.cssText='';
   let room=false;
@@ -1046,10 +1054,12 @@ function vfit(){const f=$('vstrip').querySelector('.vf');if(!f)return vctl();con
 function vctl(room){const b=$('vctl');b.hidden=!MP||!!room||!$('vstrip').querySelector('.vf');b.textContent=$('vo').classList.contains('ctl')?'收起面板':'操作面板'}
 $('vctl').onclick=()=>{$('vo').classList.toggle('ctl');vfit()};
 addEventListener('resize',()=>requestAnimationFrame(vfit));
-$('vstrip').onclick=e=>{const b=e.target.closest('.ply');if(!b)return;stopV();const s=b.closest('.vs'),v=vlist[+s.dataset.k];
-  s.insertAdjacentHTML('beforeend',`<div class="vf"><iframe src="${PV(v.id)}" allow="autoplay; fullscreen" allowfullscreen referrerpolicy="no-referrer"></iframe></div>`);
-  $('vo').classList.add('playing');s.lastElementChild.firstElementChild.addEventListener('load',()=>s.classList.add('pl'),{once:true});vfit()};
-$('vstrip').addEventListener('scroll',()=>{clearTimeout(stopV.t);stopV.t=setTimeout(()=>{const k=vcur();vlab(k);stopV(k)},150)});
+function vplay(s){if(!s||s.querySelector('.vf'))return;stopV();const v=vlist[+s.dataset.k];if(!v)return;s.classList.add('ld');
+  s.insertAdjacentHTML('beforeend',`<div class="vf"><iframe src="${PV(v.id)}?autoplay=1" allow="autoplay; fullscreen" allowfullscreen referrerpolicy="no-referrer"></iframe></div>`);
+  const fr=s.lastElementChild.firstElementChild,done=()=>{if(!fr.isConnected)return;s.classList.remove('ld');s.classList.add('pl')};
+  $('vo').classList.add('playing');fr.addEventListener('load',()=>setTimeout(done,1200),{once:true});setTimeout(done,6000);vfit()}
+$('vstrip').onclick=e=>{const b=e.target.closest('.ply');if(b)vplay(b.closest('.vs'))};
+$('vstrip').addEventListener('scroll',()=>{clearTimeout(stopV.t);stopV.t=setTimeout(()=>{const k=vcur();vlab(k);stopV(k);vbg(k)},150)});
 $('vup').onclick=()=>{const s=$('vstrip');s.scrollTo({top:(vcur()-1)*s.clientHeight,behavior:'smooth'})};
 $('vdn').onclick=()=>{const s=$('vstrip');s.scrollTo({top:(vcur()+1)*s.clientHeight,behavior:'smooth'})};
 
