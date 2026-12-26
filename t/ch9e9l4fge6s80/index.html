@@ -466,7 +466,7 @@ p.sig{grid-column:2;grid-row:3;justify-self:end;padding:4px 0 10px}
 @media(min-width:800px){#mvd{font-size:32px}#mvl{font-size:16px}#mveh{font-size:38px}#mvc{left:40px;right:40px;bottom:34px}#mvx{right:22px}}
 #qa svg.fl{fill:currentColor;stroke:none}
 #qnew i{position:relative}#qnewn{font-style:normal}
-#qnewb{position:absolute;top:-5px;right:-7px;min-width:14px;height:14px;padding:0 3.5px;border-radius:7px;background:var(--acc);color:#fff;font:700 8.5px/14px system-ui,sans-serif;letter-spacing:0;text-shadow:none;text-align:center}
+#qnewb{position:absolute;top:-2px;right:-9px;min-width:14px;height:14px;padding:0 3.5px;border-radius:7px;background:var(--acc);color:#fff;font:700 8.5px/14px system-ui,sans-serif;letter-spacing:0;text-shadow:none;text-align:center}
 @media(max-width:799px){#qnewn{display:none}}
 @media(min-width:800px){#qnewb{display:none}#qnew i{border-color:var(--acc);color:var(--acc)}}
 #tlb{cursor:pointer}#tlt.demo{animation:tlpop .45s ease both}@keyframes tlpop{from{opacity:0;transform:translate(-50%,-80%)}}
@@ -673,7 +673,7 @@ placeNew();DESK.addEventListener('change',placeNew);
 const MID=matchMedia('(min-width:1180px) and (max-width:1499px)');function placeQA(){if(!DESK.matches)return;const t=MID.matches?CT:RCOL;if(QA.parentNode!==t)t.appendChild(QA);if(window.qaFit)qaFit()}placeQA();MID.addEventListener('change',placeQA);DESK.addEventListener('change',placeQA);
 function ltFit(){const b=$('ltb');if(!b.firstChild){RCOL.style.removeProperty('--lh');RCOL.style.removeProperty('--lth');return}const a=LT.getBoundingClientRect(),c=b.getBoundingClientRect();const hl=e=>{const s=getComputedStyle(e);return Math.max(0,(parseFloat(s.lineHeight)-parseFloat(s.fontSize))/2-1)||0},p=b.querySelector('p'),bot=Math.max(...[...b.children].map(x=>{const e=x.lastElementChild||x;return e.getBoundingClientRect().bottom-hl(e)}));RCOL.style.setProperty('--lh',Math.round((p?p.getBoundingClientRect().top+hl(p):c.top)-a.top)+'px');RCOL.style.setProperty('--lth',Math.round(bot-a.top)+'px');qaFit()}
 function qaN(){const q=$('qa');q.classList.toggle('q4',[...q.children].filter(x=>!x.hidden&&getComputedStyle(x).display!='none').length>3);if(window.qaFit)qaFit()}
-function qaFit(){const c2=$('ltb').children[1];QA.style.width=QA.parentNode===CT&&QA.classList.contains('q4')&&c2?Math.round(c2.getBoundingClientRect().width)+'px':''}
+function qaFit(){const c2=$('ltb').children[1];QA.style.minWidth=QA.parentNode===CT&&QA.classList.contains('q4')&&c2?Math.round(c2.getBoundingClientRect().width)+'px':''}
 addEventListener('resize',ltFit);if(window.ResizeObserver)new ResizeObserver(ltFit).observe(LT);if(document.fonts&&document.fonts.ready)document.fonts.ready.then(ltFit);
 $('ltm').onclick=()=>{const o=LT.classList.toggle('open'),B=$('ltm');B.firstElementChild.textContent=o?'收起':'閱讀更多';B.setAttribute('aria-expanded',o);if(!o){const y=LT.getBoundingClientRect().top;if(y<12)scrollTo(0,scrollY+y-16)}};
 function cvDots(){const R=$('cvr');if(!CV.desk||!R.children[0])return;const w=R.children[0].offsetWidth+12,end=R.scrollLeft+R.clientWidth>R.scrollWidth-4,i=end?SL.length-1:Math.min(SL.length-1,Math.round(R.scrollLeft/w));
