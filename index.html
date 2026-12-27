@@ -18,6 +18,10 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png?v=2">
 <link rel="icon" type="image/svg+xml" sizes="any" href="icon.svg?v=3">
 <meta name="referrer" content="no-referrer">
+<script>/* 重新整理或重新打開一律從最上面開始，不回到上次的位置；已經開始滑就不拉回去 */
+(function(){try{history.scrollRestoration='manual'}catch(e){}var t=0;['touchstart','wheel','mousedown','keydown'].forEach(function(n){addEventListener(n,function(){t=1},{passive:true,once:true,capture:true})});
+addEventListener('pageshow',function(e){if(!e.persisted&&!t)scrollTo(0,0)})})();
+</script>
 <script>try{if(localStorage.getItem("ws_theme")==="dark")document.documentElement.dataset.theme="dark"}catch(e){}
 var WS_API='https://script.google.com/macros/s/AKfycbzC9n8521kqkU4Lo6FRmDR2WJOqy9j8EcfSCw15wfwwvgdBQ_oFKACSsqeZynJhfgMWvg/exec';
 try{var WS_K=(new URLSearchParams(location.search).get('k')||'').replace(/[^A-Za-z0-9]/g,'');if(WS_K){window.WS_D=fetch(WS_API+'?k='+WS_K).then(function(r){return r.json()});WS_D.catch(function(){})}}catch(e){}</script>
