@@ -120,7 +120,8 @@ h2{font-size:24px;font-weight:700;margin:26px 0 12px;line-height:1.2}
 .when{position:sticky;top:51px;z-index:5;pointer-events:none;display:flex;align-items:baseline;gap:10px;padding:8px 16px;background:var(--bar2);font-weight:700;font-size:19px}
 .when small{font-weight:400;font-size:13px;color:var(--mute)}
 .all{display:grid;gap:2px;grid-template-columns:repeat(var(--c),minmax(0,1fr))}
-.all{grid-auto-flow:row dense}
+.all.rw,.rg.rw{display:block}
+.ar{display:grid;gap:2px;margin-bottom:2px;grid-template-columns:repeat(var(--c),minmax(0,1fr))}
 .all button{position:relative;overflow:hidden}
 .all button.s2{grid-column:span 2}
 .all button.s2 img{aspect-ratio:9/8;object-position:50% 50%}
@@ -182,7 +183,7 @@ h2{font-size:24px;font-weight:700;margin:26px 0 12px;line-height:1.2}
 .chips button{flex:none;border-radius:999px;padding:7px 14px;font-size:14px;background:var(--bg2)}
 .chips button.on{background:var(--ink);color:var(--bg)}
 .reels{margin:0 calc(-1*max(16px,env(safe-area-inset-left)))}
-.rg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:2px;grid-auto-flow:row dense}
+.rg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:2px}
 @media(min-width:700px){.reels{margin:0}.rg{grid-template-columns:repeat(5,minmax(0,1fr))}}
 .reels .yh{position:sticky;top:51px;z-index:5;margin:0;padding:8px 16px;display:flex;align-items:baseline;gap:10px;background:var(--bar2);font-weight:700;font-size:19px}
 .reels .yh small{font-weight:400;font-size:13px;color:var(--mute)}
@@ -660,7 +661,7 @@ function start(D){
   A=D.photos.map(p=>({...p,r:r(p)}));
   P=A.slice().sort((a,b)=>b.d.localeCompare(a.d)||a.n.localeCompare(b.n));
   P.total=P.length;
-  V=D.videos.map(v=>D.shoot&&v.sd&&v.sd!==v.d?{...v,d:v.sd,d0:v.d}:v).sort((a,b)=>b.d.localeCompare(a.d)||b.c-a.c);
+  V=D.videos.map(v=>D.shoot&&v.sd&&v.sd!==v.d?{...v,d:v.sd,d0:v.d}:v).sort((a,b)=>b.d.localeCompare(a.d)||b.c-a.c);vseq(V);
   V.forEach(v=>v.k=nz(v.t)+'\u0001'+nz(v.l||''));
   YEARS=[...new Set([...P.map(p=>p.d.slice(0,4)),...V.map(v=>v.d.slice(0,4))])].filter(y=>y!='0000').sort().reverse();
   P.forEach(p=>{if(!p.y)p.y=p.d.slice(0,4)});V.forEach(v=>{if(!v.y)v.y=v.d.slice(0,4)});
@@ -821,6 +822,21 @@ function D_days(){return [...P.map(p=>p.d),...V.map(v=>v.d)].filter(d=>d.length=
 const real=p=>p.g==null||p.g==='生日'; // 彩蛋裡只有「生日」是現場拍的，算拍攝日
 
 /* ---------- photo library ---------- */
+// 一列一列排，嚴格照順序：橫式佔兩格，這列只剩一格放不下時，這列就少一格、整列放大一點補滿，不拿後面日期的照片來補。
+// 手機一列只有三四格，先找同一天的直式照片補；同一天的生日祝福卡（1/2、2/2）盡量放同一列。最後一列不放大。card：0 一般、1 彩蛋（不拿去補）、2 生日祝福
+function pack(n,c,sp,day,card){
+  const R=[],used=new Set();let a=[],u=0;
+  const end=()=>{if(a.length)R.push([a,u]);a=[];u=0},pair=i=>i>=0&&i+1<n&&card(i)==2&&card(i+1)==2&&day(i)===day(i+1);
+  for(let i=0;i<n;i++){if(used.has(i))continue;const s=Math.min(c,sp(i));
+    if(u+s>c){
+      if(c<5&&!card(i))for(let j=i+1;j<n&&day(j)===day(i)&&!card(j);j++)if(!used.has(j)&&sp(j)==1){a.push(j);u++;used.add(j);break}
+      end()
+    }else if(u&&u+s==c&&u*3>=c*2&&pair(i)&&!pair(i-1))end();
+    a.push(i);u+=s;if(u>=c)end()}
+  if(a.length)R.push([a,c]);return R}
+const wall=(R,f)=>R.map(([a,u])=>`<div class="ar" style="--c:${u}">${a.map(f).join('')}</div>`).join('');
+function vseq(L){const m=new Map();L.forEach((v,i)=>{const t=String(v.t).replace(/^\d{8}[-_ ]/,''),x=/(?:\s*\(([1-9])\)|_([1-9]))$/.exec(t),k=v.d+'|'+(x?t.slice(0,x.index):t);if(!m.has(k))m.set(k,[]);m.get(k).push([i,x?+(x[1]||x[2]):1,v])});
+  for(const g of m.values())if(g.length>1){const at=g.map(x=>x[0]);g.sort((a,b)=>a[1]-b[1]||a[0]-b[0]).forEach((x,k)=>L[at[k]]=x[2])}}
 // 彩蛋標籤：每列等高、保留原比例、照順序排（一般照片牆會拿後面的直圖補空格，系列圖會被拆開）
 function rows(H){const W=$('lib').clientWidth||innerWidth,R=[];let a=[],t=0;
   const end=()=>{if(a.length)R.push([a,t]);a=[];t=0};
@@ -835,7 +851,7 @@ function lib(anchor){
     h=`<div class="when" id="when"></div>`+rows(innerWidth/Math.round(COLS[z]*wf())*1.6);
   }else if(z>=3){
     const c=z==6?Math.max(1,Math.round(wf()-.4)):Math.round(COLS[z]*wf());
-    h=`<div class="when" id="when"></div><div class="all ${z==6?'c1':''}" style="--c:${c}">${P.map((p,i)=>z==6?`<button data-i="${i}" data-d="${p.d}"><img src="${TH(p.id,BIG())}" loading="lazy" decoding="async" alt="" style="aspect-ratio:${p.w&&p.h?p.w+'/'+p.h:'2/3'}"></button>`:mk(p,i)).join('')}</div>`;
+    h=`<div class="when" id="when"></div><div class="all ${z==6?'c1':'rw'}" style="--c:${c}">${z<6?wall(pack(P.length,c,i=>fit(P[i].r).sp,i=>P[i].d,i=>P[i].g==null?0:P[i].g==='生日祝福'?2:1),i=>mk(P[i],i)):P.map((p,i)=>`<button data-i="${i}" data-d="${p.d}"><img src="${TH(p.id,BIG())}" loading="lazy" decoding="async" alt="" style="aspect-ratio:${p.w&&p.h?p.w+'/'+p.h:'2/3'}"></button>`).join('')}</div>`;
   }else if(z==2){
     const g=group(p=>p.d);
     h=`<div class="when" id="when"></div><div class="pad days">`+g.map(([d,ps])=>`<div class="day" data-d="${d}"><h3>${esc(dayLabel(ps[0]))}${ps[0].l&&!d.endsWith('00')?`<em>${esc(ps[0].l)}</em>`:''}<button class="dld" data-dl="${d}">${touch?'存到相簿':'下載這天'}</button><small>${d.slice(0,4)} · ${count(d)} 張</small></h3><div class="dg">${dayTiles(d,ps)}</div></div>`).join('')+`</div>`;
@@ -1034,7 +1050,9 @@ function onScroll(){
     if(now-OS.a>150){OS.a=now;clearTimeout(onScroll.h);onScroll.h=setTimeout(()=>R.classList.remove('act'),900)}}
 }
 addEventListener('scroll',()=>{cancelAnimationFrame(onScroll.r);onScroll.r=requestAnimationFrame(onScroll)},{passive:true});
-let lastW=wf(),lastIW=innerWidth;addEventListener('resize',()=>{if(Math.abs(wf()-lastW)>.3){lastW=wf();lastIW=innerWidth;lib(topDate())}else if(innerWidth!==lastIW){lastIW=innerWidth;rail()}else onScroll()});
+let lastW=wf(),lastIW=innerWidth;addEventListener('resize',()=>{
+  if(reels.c&&vcol()!==reels.c){const on=!$('videos').hidden&&$('reels').getBoundingClientRect().top<0,d=on?topDate($('reels')):null;reels();const el=d&&$('reels').querySelector(`.rt[data-d="${d}"]`);if(el)scrollTo(0,el.getBoundingClientRect().top+scrollY-110)}
+  if(Math.abs(wf()-lastW)>.3){lastW=wf();lastIW=innerWidth;lib(topDate())}else if(innerWidth!==lastIW){lastIW=innerWidth;rail()}else onScroll()});
 const railDrag=e=>{const R=$('rail').getBoundingClientRect(),f=Math.min(1,Math.max(0,(e.clientY-R.top)/R.height)),L=RC();if(!L)return;scrollTo(0,L.offsetTop-120+f*(L.offsetHeight-innerHeight+200))};
 $('knob').addEventListener('pointerdown',e=>{railDrag.tap={x:e.clientX,y:e.clientY,t:Date.now()};e.preventDefault();$('knob').setPointerCapture(e.pointerId);$('rail').classList.add('act','drag');$('knob').onpointermove=railDrag});
 {const up=e=>{$('knob').onpointermove=null;$('rail').classList.remove('drag');const t=railDrag.tap;railDrag.tap=null;
@@ -1130,6 +1148,8 @@ function vspec(){
   el.innerHTML=L.map(([g,n])=>`<button data-g="${esc(g)}">${esc(g||'其他')}<small>${n}</small></button>`).join('');
   el.onclick=e=>{const b=e.target.closest('button');if(!b)return;const g=b.dataset.g,on=VF===g;VF=on?null:g;
     if(!on){$('q').value='';vy='all';$('vchips').querySelectorAll('button').forEach(x=>x.classList.toggle('on',x.dataset.y=='all'))}reels()}}
+// 影片牆一列幾格，跟 CSS 的 .rg 同一套
+const vcol=()=>{const w=document.documentElement.clientWidth;return innerWidth<700?3:innerWidth<1200?5:Math.max(1,Math.floor((w+2)/(Math.max(208,(w-17)/9)+2)))};
 function reels(){
   $('vspec').querySelectorAll('button').forEach(b=>b.classList.toggle('on',VF!=null&&b.dataset.g===VF));
   const q=nz($('q').value);$('vsongs').querySelectorAll('button').forEach(b=>b.classList.toggle('on',!!q&&nz(b.dataset.w)===q));
@@ -1137,8 +1157,8 @@ function reels(){
   // 每個年份自己一個格線；橫式影片佔兩格，整個畫面放進去、空白處用同一張圖模糊填滿
   const tile=(v,i)=>{const ls=v.w>v.h,src=TH(v.p||v.id,v.p?361:360);
     return `<button class="rt${ls?' ls':''}" data-i="${i}" data-d="${v.d}" data-t="${esc(vt(v.t))}"${ls?` style="--pb:url(&quot;${src}&quot;)"`:''}><img src="${src}" loading="lazy" decoding="async" alt=""><span class="pl">${dur(v.s)}</span><span class="tt">${esc(vt(v.t))}</span></button>`};
-  let h='';for(let i=0,j;i<vlist.length;i=j){const y=vlist[i].y;for(j=i;j<vlist.length&&vlist[j].y==y;)j++;
-    h+=`<h3 class="yh">${y=='0000'?'日期不明':y}<small>${j-i} 部</small></h3><div class="rg">${vlist.slice(i,j).map((v,k)=>tile(v,i+k)).join('')}</div>`}
+  const vc=reels.c=vcol();let h='';for(let i=0,j;i<vlist.length;i=j){const y=vlist[i].y;for(j=i;j<vlist.length&&vlist[j].y==y;)j++;
+    h+=`<h3 class="yh">${y=='0000'?'日期不明':y}<small>${j-i} 部</small></h3><div class="rg rw">${wall(pack(j-i,vc,k=>vlist[i+k].w>vlist[i+k].h?2:1,k=>vlist[i+k].d,k=>vlist[i+k].g==null?0:vlist[i+k].g==='生日祝福'?2:1),k=>tile(vlist[i+k],i+k))}</div>`}
   $('reels').innerHTML=h||'<p class="note">找不到這部，換個字試試</p>';
   $('reels').querySelectorAll('.rt img').forEach(im=>im.onerror=()=>{const b=im.closest('.rt'),t=b.dataset.t;b.classList.add('ty');b.style.background=`linear-gradient(160deg,hsl(${hue(t)} 70% 62%),hsl(${(hue(t)+20)%360} 60% 36%))`;im.remove();b.insertAdjacentHTML('beforeend',`<strong>${esc(t)}</strong>`)});
   rail();
@@ -1216,7 +1236,7 @@ const TL={days:[],x:[],cur:-1,dn:false};
 function tlShow(k){
   const B=$('tlb').children,t=$('tlt');if(TL.cur>=0&&B[TL.cur])B[TL.cur].classList.remove('on');TL.cur=k;if(k<0||!B[k]){TL.cur=-1;t.hidden=true;return}
   $('tlt').classList.remove('demo');B[k].classList.add('on');const d=TL.days[k],np=(PALL||P).filter(p=>p.d==d).length,nv=V.filter(v=>v.d==d).length;
-  t.innerHTML=`<b>${d}</b>${[np&&np+' 張',nv&&nv+' 部'].filter(Boolean).join(' · ')||'生日 🎂'}${np||nv?'<s>›</s>':''}`;t.hidden=false;
+  t.innerHTML=`<b>${d}</b>${[np&&np+'張照片',nv&&nv+'部影片'].filter(Boolean).join('，')||'生日 🎂'}${np||nv?'<s>›</s>':''}`;t.hidden=false;
   const W=$('tl').clientWidth,w=t.offsetWidth;t.style.left=Math.min(W-w/2,Math.max(w/2,TL.x[k]/100*W)).toFixed(1)+'px'}
 function tlStop(fin){if(TL.demo===2)return;if(TL.demo===1){clearTimeout(TL.dt);const b=$('tlb').children[TL.sw];if(b)b.classList.remove('on');TL.sw=-1}TL.demo=fin?2:0}
 function tlDemo(){
