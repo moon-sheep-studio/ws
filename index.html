@@ -802,7 +802,7 @@ function showNew(){
 function pspec(){
   const el=$('pspec'),c=new Map();for(const p of (PALL||P))if(p.g!=null)c.set(p.g,(c.get(p.g)||0)+1);
   el.hidden=!c.size;if(el.hidden){el.innerHTML='';return}
-  const L=[...c].filter(x=>x[0]).sort((a,b)=>(b[0]==='生日')-(a[0]==='生日')||b[1]-a[1]||a[0].localeCompare(b[0],'zh-Hant'));if(c.has(''))L.push(['',c.get('')]);
+  const L=[...c].filter(x=>x[0]).sort((a,b)=>(b[0]==='生日祝福')-(a[0]==='生日祝福')||(b[0]==='生日')-(a[0]==='生日')||b[1]-a[1]||a[0].localeCompare(b[0],'zh-Hant'));if(c.has(''))L.push(['',c.get('')]);
   el.innerHTML='<i>精選</i>'+L.map(([g,n])=>`<button data-g="${esc(g)}">${esc(g||(L.length>1?'其他':'全部'))}<small>${n}</small></button>`).join('');
   el.onclick=e=>{const b=e.target.closest('button');if(!b)return;const g=b.dataset.g;
     if(PALL&&PF===g){P=PALL;PALL=null;PF=null;z=PFz}
@@ -1121,7 +1121,7 @@ function vspec(){
   const el=$('vspec'),c=new Map();for(const v of V)if(v.g!=null)c.set(v.g,(c.get(v.g)||0)+1);
   if(VF!=null&&!c.has(VF))VF=null;
   el.hidden=!c.size;if(el.hidden){el.innerHTML='';return}
-  const L=[...c].sort((a,b)=>(b[0]==='生日')-(a[0]==='生日')||b[1]-a[1]); // 生日放最前（Hawk 2026-12-27）
+  const L=[...c].sort((a,b)=>(b[0]==='生日祝福')-(a[0]==='生日祝福')||(b[0]==='生日')-(a[0]==='生日')||b[1]-a[1]); // 生日放最前（Hawk 2026-12-27）
   el.innerHTML=L.map(([g,n])=>`<button data-g="${esc(g)}">${esc(g||'其他')}<small>${n}</small></button>`).join('');
   el.onclick=e=>{const b=e.target.closest('button');if(!b)return;const g=b.dataset.g,on=VF===g;VF=on?null:g;
     if(!on){$('q').value='';vy='all';$('vchips').querySelectorAll('button').forEach(x=>x.classList.toggle('on',x.dataset.y=='all'))}reels()}}
