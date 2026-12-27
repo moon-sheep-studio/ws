@@ -489,9 +489,10 @@ p.sig{grid-column:2;grid-row:3;justify-self:end;padding:4px 0 10px}
 #qmv:after{content:'';position:absolute;inset:-12px -8px -2px}
 #qmv:active i{background:color-mix(in srgb,currentColor 12%,transparent)}
 }
-/* 示範時日期改浮在時間線下面，才不會蓋住上面的數字和回憶放映 */
-#tlt.demo{top:49px;padding:6px 11px;transform:translate(-50%,0);animation-name:tlpop2}
-@media(min-width:800px){#tlt.demo{top:51px}}@media(min-width:1700px){#tlt.demo{top:57px}}
+/* 日期說明（示範和自己點都一樣）浮在時間線和年份的下面；下面固定留一行空位給它，所以不會蓋到年份、「每一條線…」和回憶放映（Hawk 2026-12-27） */
+#tlt{top:69px;transform:translate(-50%,0);padding:6px 11px}#tlt.demo{animation-name:tlpop2}
+#tl #tlf{margin-top:36px}
+@media(min-width:800px){#tlt{top:71px}}@media(min-width:1700px){#tlt{top:79px}}
 @keyframes tlpop2{from{opacity:0;transform:translate(-50%,-20%)}}
 @media(max-width:345px){#qmv span{font-size:10.5px;line-height:13.8px;letter-spacing:0;margin-right:0}}
 @media(min-width:800px){
@@ -1215,19 +1216,20 @@ function tlShow(k){
   const W=$('tl').clientWidth,w=t.offsetWidth;t.style.left=Math.min(W-w/2,Math.max(w/2,TL.x[k]/100*W)).toFixed(1)+'px'}
 function tlStop(fin){if(TL.demo===2)return;if(TL.demo===1){clearTimeout(TL.dt);const b=$('tlb').children[TL.sw];if(b)b.classList.remove('on');TL.sw=-1}TL.demo=fin?2:0}
 function tlDemo(){
-  if(TL.demo||!TL.days.length||TL.cur>=0||document.querySelector('.ov.open'))return;let c=0;try{if(localStorage.getItem('ws_tlu'))return;c=+localStorage.getItem('ws_tld')||0;if(c>=5)return}catch(e){}
+  if(TL.demo||!TL.days.length||TL.cur>=0||document.querySelector('.ov.open'))return;
   if(!tlSee()){tlWatch();return}   // 等的這 0.7 秒裡已經滑走了：不示範、不算次數，等它再進畫面
-  TL.demo=1;const B=$('tlb').children,ps=new Set((PALL||P).map(p=>p.d));let tg=TL.days.length-1;for(let k=tg;k>=0;k--)if(ps.has(TL.days[k])){tg=k;break}
-  const end=()=>{if(TL.demo!==1)return;const b=B[TL.sw];if(b)b.classList.remove('on');TL.sw=-1;tlShow(tg);$('tlt').classList.add('demo');TL.dt=setTimeout(()=>{if(TL.demo!==1)return;const ok=tlSee();if(ok){TL.demo=2;try{localStorage.setItem('ws_tld',c+1)}catch(e){}}tlShow(-1);if(!ok){TL.demo=0;tlWatch()}},2800)};   // 示範完時不在畫面裡＝她沒看到，不算，回來再示範
+  // 每次打開頁面都示範一次：紅線從頭掃到尾，再退回隨機的一天（有照片或影片的日子）
+  TL.demo=1;const B=$('tlb').children,N=TL.days.length-1,ps=new Set([...(PALL||P),...V].map(p=>p.d)),C=TL.days.map((d,k)=>k).filter(k=>ps.has(TL.days[k])),tg=C.length?C[Math.floor(Math.random()*C.length)]:N;
+  const end=()=>{if(TL.demo!==1)return;const b=B[TL.sw];if(b)b.classList.remove('on');TL.sw=-1;tlShow(tg);$('tlt').classList.add('demo');TL.dt=setTimeout(()=>{if(TL.demo!==1)return;const ok=tlSee();if(ok)TL.demo=2;tlShow(-1);if(!ok){TL.demo=0;tlWatch()}},2800)};   // 示範完時不在畫面裡＝她沒看到，不算，回來再示範
   if(matchMedia('(prefers-reduced-motion:reduce)').matches){end();return}
-  const t0=performance.now(),D=1000,step=now=>{if(TL.demo!==1)return;const f=Math.min(1,(now-t0)/D),k=Math.round((1-Math.pow(1-f,3))*tg);
+  const t0=performance.now(),D1=900,D2=250+550*(N-tg)/(N||1),es=x=>x<.5?2*x*x:1-Math.pow(2-2*x,2)/2,step=now=>{if(TL.demo!==1)return;const q=now-t0,f=Math.min(1,q/(D1+D2)),k=Math.round(q<D1?es(Math.max(0,q)/D1)*N:N-es(Math.min(1,(q-D1)/D2))*(N-tg));
     if(k!==TL.sw){if(B[TL.sw])B[TL.sw].classList.remove('on');TL.sw=k;if(B[k])B[k].classList.add('on')}f<1?requestAnimationFrame(step):end()};requestAnimationFrame(step)}
 // 看得到整條時間線才算：電腦只要整條在畫面裡；手機第一個畫面最底下常常剛好露出來，要離底部 22% 以上才算
 function tlSee(){const r=$('tlb').getBoundingClientRect();return r.height>0&&r.top>=70&&r.bottom<=(innerWidth<800?innerHeight*.78:innerHeight-10)}
 function tlWatch(){if(TL.io||TL.demo===2||!window.IntersectionObserver)return;TL.io=new IntersectionObserver(es=>{if(es.some(e=>e.isIntersecting)){TL.io.disconnect();TL.io=null;setTimeout(tlDemo,700)}},{threshold:.95,rootMargin:innerWidth<800?'-70px 0px -22% 0px':'-70px 0px -10px 0px'});TL.io.observe($('tlb'))}
 function tlPick(x){tlStop(1);const r=$('tlb').getBoundingClientRect(),f=(x-r.left)/r.width*100;let k=-1,b=1e9;TL.x.forEach((v,i)=>{const d=Math.abs(v-f);if(d<b){b=d;k=i}});if(k!==TL.cur)tlShow(k)}
 function tlGo(){
-  const d=TL.days[TL.cur];if(!d)return;try{localStorage.setItem('ws_tlu','1')}catch(e){}const np=(PALL||P).some(p=>p.d==d);tlShow(-1);
+  const d=TL.days[TL.cur];if(!d)return;const np=(PALL||P).some(p=>p.d==d);tlShow(-1);
   if(np){if(PALL){P=PALL;PALL=null;fbar()}tab('photos');z=2;lib(d);const el=$('lib').querySelector(`.day[data-d="${d}"]`);if(el){el.classList.add('hl');setTimeout(()=>el.classList.remove('hl'),2200)}return}
   if(!V.some(v=>v.d==d))return;
   tab('videos');if(vy!='all'||$('q').value||VF!=null){vy='all';VF=null;$('q').value='';$('vchips').querySelectorAll('button').forEach(x=>x.classList.toggle('on',x.dataset.y=='all'));reels()}
