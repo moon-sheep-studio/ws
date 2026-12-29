@@ -650,7 +650,7 @@ function load(){
   req.then(D=>{
     if(D.error){try{localStorage.removeItem(ck)}catch(e){}if(shown)location.reload();else fail('這個連結無效','請跟月月羊確認一下連結');return}
     try{localStorage.setItem(ck,JSON.stringify(D))}catch(e){}
-    const sig=x=>[x.photos.length,x.videos.length,x.cover,(x.best||[]).join(),x.folder||'',x.posts||0,x.msg||'',x.song||'',x.videos.reduce((h,v)=>{const t=v.d+v.t+(v.p||'');for(let i=0;i<t.length;i++)h=(h*31+t.charCodeAt(i))|0;return h},0),x.shoot?x.videos.map(v=>(v.sd||'').slice(2)).join('')+(x.xd||[]).join():'',Math.max(0,...x.photos.map(p=>p.c||0),...x.videos.map(v=>v.c||0)),x.photos.filter(p=>p.g!=null).map(p=>p.id.slice(-4)+p.g).join(),x.photos.filter(p=>p.m).map(p=>p.id.slice(-4)).join(),x.videos.filter(v=>v.g!=null).map(v=>v.id.slice(-4)+v.g).join()].join('|');
+    const sig=x=>[x.join||'',x.left||'',x.photos.length,x.videos.length,x.cover,(x.best||[]).join(),x.folder||'',x.posts||0,x.msg||'',x.song||'',x.videos.reduce((h,v)=>{const t=v.d+v.t+(v.p||'');for(let i=0;i<t.length;i++)h=(h*31+t.charCodeAt(i))|0;return h},0),x.shoot?x.videos.map(v=>(v.sd||'').slice(2)).join('')+(x.xd||[]).join():'',Math.max(0,...x.photos.map(p=>p.c||0),...x.videos.map(v=>v.c||0)),x.photos.filter(p=>p.g!=null).map(p=>p.id.slice(-4)+p.g).join(),x.photos.filter(p=>p.m).map(p=>p.id.slice(-4)).join(),x.videos.filter(v=>v.g!=null).map(v=>v.id.slice(-4)+v.g).join()].join('|');
     if(!shown||sig(D)!==sig(DATA))start(D);
     setTimeout(ping,4000);
   }).catch(()=>{if(!shown)fail('暫時讀不到資料','網路不穩或雲端忙碌，等一下再重新整理看看')});
@@ -745,7 +745,8 @@ function coverShow(){
 function init(){
   const days=new Set([...D_days()]);
   // 成員加入梯次：1.0=2024-04-05、1.5=2024-06-22、2.0=2025-04-04
-  const JOIN={'1.0':'2024-04-05','1.5':'2024-06-22','2.0':'2025-04-04'}[DATA.gen];
+  // 設定表有填「加入日」的（同梯但比較早加入）就用那天
+  const JOIN=/^\d{4}-\d\d-\d\d$/.test(DATA.join||'')?DATA.join:{'1.0':'2024-04-05','1.5':'2024-06-22','2.0':'2025-04-04'}[DATA.gen];
   const tw=new Date(Date.now()+8*3600e3).toISOString().slice(0,10);
   const st=[[P.total,'張照片'],[V.length,'部影片']].filter(x=>x[0]);
   // 沒有影片（或照片）的成員：不顯示那個分頁、數字和說明
