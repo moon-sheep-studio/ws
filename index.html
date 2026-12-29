@@ -1007,6 +1007,15 @@ function topDate(L=$('lib')){
   while(lo<hi){const k=(lo+hi)>>1;if(c.b[k]>y)hi=k;else lo=k+1}
   return lo<c.d.length?c.d[lo]:null;
 }
+// 標籤用的日期：平常看畫面最上面那排；快到頁尾時，讀取位置逐漸往下移，滑到底就是最早那天
+function tagDate(L,r){
+  const go=120-r.top,left=Math.max(0,document.documentElement.scrollHeight-innerHeight-scrollY-24),k=go>0?Math.max(0,1-left/Math.min(innerHeight*.6,go+left)):0;
+  if(!k)return topDate(L);
+  const c=dcache(L),n=c.d.length;if(!n)return null;if(k>=1)return c.d[n-1];
+  const y=go+k*(Math.min(innerHeight,r.bottom)-121);let lo=0,hi=n;
+  while(lo<hi){const m=(lo+hi)>>1;if(c.b[m]>y)hi=m;else lo=m+1}
+  return c.d[Math.min(lo,n-1)];
+}
 function setZ(n,keep=true){
   n=Math.max(0,Math.min(6,n));if(n==z)return;
   const a=keep&&topDate();z=n;lib(a?(z<=1?a.slice(0,z==0?4:7):a):null);
@@ -1039,7 +1048,7 @@ const OS={wd:null,bt:null,a:0};
 function onScroll(){
   // 先讀（不改版面），再一次寫；文字沒變就不動 DOM
   const on=!$('photos').hidden,rc=RC(),L=rc||$('lib'),r=L.getBoundingClientRect(),vis=!!rc&&r.top<130&&r.bottom>innerHeight*.5;
-  const d=on||vis?topDate(L):null,R=$('rail'),w=$('when');
+  const d=on||vis?tagDate(L,r):null,R=$('rail'),w=$('when');
   $('lv').classList.toggle('on',on&&r.top<innerHeight-80&&r.bottom>120);
   R.classList.toggle('on',vis);document.documentElement.classList.toggle('rl',vis);
   if(on&&d&&w&&(d!==OS.wd||w!==OS.w)){OS.wd=d;OS.w=w;const p=P.find(x=>x.d==d);w.innerHTML=z==2?`${esc(ym(d))}`:`${esc(ym(d))}<small>${d.endsWith('00')?esc(p.l||''):esc(dayLabel(p))}</small>`}
