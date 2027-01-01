@@ -25,6 +25,21 @@ addEventListener('pageshow',function(e){if(!e.persisted&&!t)scrollTo(0,0)})})();
 <script>try{if(localStorage.getItem("ws_theme")==="dark")document.documentElement.dataset.theme="dark"}catch(e){}
 var WS_API='https://script.google.com/macros/s/AKfycbzC9n8521kqkU4Lo6FRmDR2WJOqy9j8EcfSCw15wfwwvgdBQ_oFKACSsqeZynJhfgMWvg/exec';
 try{var WS_K=(new URLSearchParams(location.search).get('k')||'').replace(/[^A-Za-z0-9]/g,'');if(WS_K){window.WS_D=fetch(WS_API+'?k='+WS_K).then(function(r){return r.json()});WS_D.catch(function(){})}}catch(e){}</script>
+<script>/* 開啟次數：畫面一看得到就送，跟後面的程式分開，資料還沒讀完就關掉、頁面出錯也算得到。
+   後台回「收到」才記 30 分鐘；沒收到就補送，同一次開啟用同一個 o 編號，後台不會重複算。me=1 開過的瀏覽器不送。 */
+(function(){if(!window.WS_K)return;
+var L={g:function(k){try{return localStorage.getItem(k)}catch(e){return null}},s:function(k,v){try{v===null?localStorage.removeItem(k):localStorage.setItem(k,v)}catch(e){}}};
+var k='ws_pg_'+WS_K.toLowerCase(),q='ws_pq_'+WS_K.toLowerCase(),m=/[?&#]me=([01])/.exec(location.search+location.hash),T=[1500,5000,15000],gone=0;
+if(m)L.s('ws_me',m[1]=='1'?'1':null);
+if((m&&m[1]=='1')||L.g('ws_me')=='1')return;
+function go(){var now=Date.now();if(gone||now-(+L.g(k)||0)<18e5)return;gone=1;
+  var p=(L.g(q)||'').split('.'),id=now-(+p[1]||0)<18e5&&/^[a-z0-9]{6,20}$/.test(p[0])?p[0]:(now.toString(36)+Math.random().toString(36).slice(2,8));
+  L.s(q,id+'.'+now);send(id,0)}
+function send(id,n){var again=function(){if(n<T.length)setTimeout(function(){send(id,n+1)},T[n])};
+  try{fetch(WS_API+'?k='+WS_K+'&ping=1&o='+id,{keepalive:true}).then(function(r){return r.json()}).then(function(j){
+    if(j.ok){L.s(k,Date.now());L.s(q,null)}else if(!j.error)again()}).catch(again)}catch(e){again()}}
+if(document.visibilityState!='hidden')go();else document.addEventListener('visibilitychange',function(){if(document.visibilityState!='hidden')go()})})();
+</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&family=Noto+Serif+TC:wght@500;700;900&family=Playfair+Display:wght@500;600&family=Cormorant+Garamond:ital,wght@1,500&display=swap" rel="stylesheet">
@@ -636,11 +651,6 @@ function sngSet(){const has=/^[\w-]{10,}$/.test(DATA.song||'');$('qsng').hidden=
 $('qsng').onclick=()=>{SNG.held=false;SNG.on?sngStop():sngPlay()};
 new MutationObserver(()=>{const pl=$('vo').classList.contains('playing');if(pl&&SNG.on){SNG.held=true;sngStop()}else if(!pl&&SNG.held){SNG.held=false;sngPlay()}}).observe($('vo'),{attributes:true,attributeFilter:['class']});
 document.addEventListener('visibilitychange',()=>{if(!touch)return;if(document.hidden){if(SNG.on){SNG.vh=true;sngStop()}}else if(SNG.vh){SNG.vh=false;if(!SNG.held)sngPlay()}});
-function ping(){
-  let me=false,last=0;const k='ws_pg_'+KEY.toLowerCase(),now=Date.now();
-  try{const m=/[?&#]me=([01])/.exec(location.search+location.hash);if(m)m[1]=='1'?localStorage.setItem('ws_me','1'):localStorage.removeItem('ws_me');me=localStorage.getItem('ws_me')=='1';last=+localStorage.getItem(k)||0}catch(e){}
-  if(me||now-last<18e5)return;try{localStorage.setItem(k,now)}catch(e){}
-  try{fetch(API+'?k='+KEY+'&ping=1',{keepalive:true}).catch(()=>{})}catch(e){}}
 function fail(t,m){$('boot').innerHTML=`<div><b>${esc(t)}</b>${esc(m)}</div>`}
 function load(){
   if(!KEY){fail('這個連結不完整','請跟月月羊要一次完整的連結');return}
@@ -652,7 +662,6 @@ function load(){
     try{localStorage.setItem(ck,JSON.stringify(D))}catch(e){}
     const sig=x=>[x.join||'',x.left||'',x.photos.length,x.videos.length,x.cover,(x.best||[]).join(),x.folder||'',x.posts||0,x.msg||'',x.song||'',x.videos.reduce((h,v)=>{const t=v.d+v.t+(v.p||'');for(let i=0;i<t.length;i++)h=(h*31+t.charCodeAt(i))|0;return h},0),x.shoot?x.videos.map(v=>(v.sd||'').slice(2)).join('')+(x.xd||[]).join():'',Math.max(0,...x.photos.map(p=>p.c||0),...x.videos.map(v=>v.c||0)),x.photos.filter(p=>p.g!=null).map(p=>p.id.slice(-4)+p.g).join(),x.photos.filter(p=>p.m).map(p=>p.id.slice(-4)).join(),x.videos.filter(v=>v.g!=null).map(v=>v.id.slice(-4)+v.g).join()].join('|');
     if(!shown||sig(D)!==sig(DATA))start(D);
-    setTimeout(ping,4000);
   }).catch(()=>{if(!shown)fail('暫時讀不到資料','網路不穩或雲端忙碌，等一下再重新整理看看')});
 }
 function start(D){
@@ -775,7 +784,7 @@ function init(){
     const SG=$('lt').querySelector('.sig');$('ltb').innerHTML=[ps.slice(0,k),ps.slice(k)].filter(g=>g.length).map(g=>`<div class="lc">${g.map(t=>`<p>${LN(t)}</p>`).join('')}</div>`).join('');($('ltb').lastChild||$('ltb')).appendChild(SG);
     {const sm=JOIN?JOIN.slice(0,7).replace('-','.'):days[0]?days[0].slice(0,7):'';if(sm){$('ltd').hidden=false;$('ltd').textContent='Since '+sm}}}ltFit()}
   // 上次來之後新增
-  const sk='ws_seen_'+KEY,seen=+localStorage.getItem(sk)||0,mx=Math.max(0,...P.map(p=>p.c||0),...V.map(v=>v.c||0));
+  const sk='ws_seen_'+KEY,seen=(()=>{try{return +localStorage.getItem(sk)||0}catch(e){return 0}})(),mx=Math.max(0,...P.map(p=>p.c||0),...V.map(v=>v.c||0));
   NP=seen?P.filter(p=>p.c>seen):[];NV=new Set(seen?V.filter(v=>v.c>seen):[]);PALL=null;PF=null;if(vy=='new'&&!NV.size)vy='all';
   const np=NP.length,nv=NV.size;
   $('newp').innerHTML='';placeNew();
@@ -888,7 +897,7 @@ const canFiles=()=>{try{return navigator.canShare({files:[new File(['x'],'x.jpg'
 const iabFit=()=>document.documentElement.style.setProperty('--iab',($('iab').hidden?0:$('iab').offsetHeight)+'px');
 function iabShow(){const b=$('iab');if(!INAPP||!touch)return false;b.hidden=false;iabFit();
   b.querySelector('button').onclick=()=>{b.hidden=true;iabFit();try{sessionStorage.setItem('iab',1)}catch(e){}};return true}
-if(!canFiles()&&!sessionStorage.getItem('iab'))iabShow();
+if(!canFiles()&&!(()=>{try{return sessionStorage.getItem('iab')}catch(e){return 0}})())iabShow();
 addEventListener('resize',iabFit);
 if(!touch&&!IOS){$('qbm').hidden=false;$('qbm').onclick=()=>toast('按 '+(/Mac/.test(navigator.platform)?'⌘ + D':'Ctrl + D')+' 就能加入書籤')}
 // 加到主畫面（只做 iPhone／iPad）
